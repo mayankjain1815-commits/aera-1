@@ -18,7 +18,7 @@ runbooks for the parts that need an NVIDIA GPU host or your NGC account.
 | Git LFS installed (needed by 3 of the repos) | ✅ `git-lfs 3.8.1` |
 | 5 Aerial repos cloned, LFS assets pulled, working trees clean | ✅ `repos/` |
 | Python venv with `aodt_client 1.6.0` (macOS REMOTE mode) | ✅ `.venv/` |
-| NGC account + `ngc` CLI | ⏳ needs your email + signup |
+| NGC account + entitlement | ✅ **Active** — NVIDIA AI Aerial, Evaluation, term 2031-12-04 |
 | GPU/Linux host for RAN + AODT worker + digital twin | ⏳ needs hardware/cloud |
 
 Nothing here runs CUDA on macOS — Apple Silicon has no NVIDIA GPU. The AODT
@@ -104,9 +104,12 @@ make -C chip/rtl sim && make -C chip/rtl sim-requant
 |---|---|
 | Learned channel estimator vs LS+MMSE | **+0.7 to +1.9 dB** (up to 21 % lower BER) |
 | Modulation generality (same checkpoint) | 16-QAM **+0.6–1.1 dB**, 64-QAM **+0.4–0.8 dB**, 256-QAM **reverses** at 25–30 dB |
+| Coded BER (rate-1/2 K=7, soft Viterbi) | gain survives FEC: **+10 % → +30 %** over 0–12 dB |
 | FP8 E4M3 weights + activations | **+1.8 % BER** — inside the 0.2 dB budget |
 | MAC array RTL | 4.1M MACs, **0 mismatches** vs int32 reference |
 | Requant RTL | 200k values, **0 mismatches** (found+fixed a real overflow) |
+| Windowed-attention RTL | 20,016 windows / 1.28M outputs, **0 mismatches** |
+| Checkpoint provenance | SHA-256 manifest (`neurorx.manifest.json`), drift-checked in CI |
 | Compute at 273 PRB / 8 streams | 57,664 MAC/RE → 42.3 TMAC/s ≈ **85 TOPS** |
 | Synthesis (Yosys, generic) | **67,416 cells**, 4,096 flops, 0 problems |
 

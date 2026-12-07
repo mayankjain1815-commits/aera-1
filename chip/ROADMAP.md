@@ -32,6 +32,9 @@ real chip team produces before committing silicon.
 - [x] Neural receiver (CNN proxy) + training loop.
 - [x] Beat baseline: **+0.84 to +2.12 dB** equivalent gain, 15–20 dB (RESULTS §1).
 - [x] Add 16-QAM so the LLR head is exercised (max-log ML demapper, +0.6–1.1 dB holds).
+- [x] 64-QAM keeps a reduced gain; 256-QAM is an honest negative at 25–30 dB.
+- [x] Coded BER (rate-1/2 K=7, soft Viterbi): gain survives FEC, +10→+30 %.
+- [x] Checkpoint provenance manifest (`neurorx.manifest.json`, SHA-256).
 - [x] `chip/bittrue/fp8.py`: E4M3 encode/decode + round-to-nearest, property tests.
 - [x] FP8 quantisation penalty measured: **+1.8 % BER**, inside the 0.2 dB gate.
 - [x] Export `golden.npz` (features, weights, expected LLRs) for RTL.
@@ -42,7 +45,9 @@ real chip team produces before committing silicon.
 - [x] `chip/rtl/requant.sv`: shift + round + saturate (INT32 → INT8).
 - [x] `chip/rtl/fp8_mul.sv`: E4M3 multiply (RNE, sticky, sat, NaN, signed zero) —
       **exhaustive 65,536/65,536 pairs, 0 mismatches** (`make -C chip/rtl sim-fp8mul`).
-- [ ] `chip/rtl/softmax_lut.sv`: 256-entry exp LUT + normaliser.
+- [x] `chip/rtl/softmax_lut.sv`: 256-entry exp LUT + normaliser.
+- [x] `chip/rtl/attention_head.sv`: W=8, D=8 integer attention — bit-exact on
+      20,016 windows / 1.28M outputs (`make -C chip/rtl sim-attention`).
 - [x] Verilator testbenches: random INT8 (4.1M MACs), real trained weights
       (7.7M MACs), FP8 multiplier (65,536 exhaustive), requant (200k) — zero mismatches.
 
@@ -80,9 +85,9 @@ are fixed.
 ## Critical path and the one thing that can slip
 
 The RTL + verification is the long pole. The model is already working; synthesis
-is mostly waiting on tool runs. If anything has to give, cut **16/64-QAM** and the
-**attention** decoder, and ship the **INT8/FP8 GEMM + softmax** tile — the part
-that is unambiguously "a chip".
+is mostly waiting on tool runs. If anything has to give, cut **cross-slot LDPC**
+and the **pipelined reciprocal-LUT attention**, and ship the **bit-exact
+GEMM + softmax** tile — the part that is unambiguously "a chip".
 
 ## Every day
 

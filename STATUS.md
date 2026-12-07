@@ -68,8 +68,13 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
 - ✅ 64-QAM: **+0.4–0.8 dB** on the trained pilot pattern (same checkpoint)
 - ⚠️ 256-QAM: **negative result** — +0.72 dB at 20 dB, then −0.88 / −5.94 dB at
   25/30 dB; denser pilots make high-order QAM worse. See `chip/RESULTS.md` §1.
-- ✅ `chip/RESULTS.md` + `chip/PAPER.md` + `scripts/reproduce.sh` (11 stages)
-- ⬜ Attention block in RTL (week 2)
+- ✅ `chip/RESULTS.md` + `chip/PAPER.md` + `scripts/reproduce.sh` (13 stages)
+- ✅ **Windowed-attention head RTL** — bit-exact on 20,016 windows / 1.28M
+  outputs; 256-entry exp LUT generated from the Python reference (`attention_head.sv`)
+- ✅ **Coded BER after FEC** — estimator gain survives decoding and grows:
+  +10.1 % BER at 0 dB → +30.0 % at 12 dB (rate-1/2 K=7, soft Viterbi)
+- ✅ **Checkpoint provenance** — SHA-256 manifest pins `neurorx.pt`; `--check`
+  fails on drift (`chip/model/neurorx.manifest.json`)
 - ⬜ sky130 area/Fmax (needs Docker/OpenLane — no Docker on this Mac)
 
 ## 7. Team & process
@@ -91,9 +96,9 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
    account.
 
 ## Not blocked (runs on this Mac)
-- 64-QAM / 256-QAM generality, coded-BLER check, checkpoint provenance
-- Attention tile RTL + bit-exact co-sim, softmax LUT, lint
-- Generic Yosys synthesis, results/paper updates, repo + CI
+- Windowed-attention pipeline / reciprocal-LUT variant, lint, generic Yosys
+- Results/paper updates, repo + CI
+- Cross-slot interleaved LDPC (bigger effort, optional before team is in)
 
 ## Current plan
 See `PLAN.md` for the 7–31 Dec timeline, prioritized backlog and the next 48

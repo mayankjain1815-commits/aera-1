@@ -4,10 +4,11 @@ OG        := obj_gemm
 OC        := obj_cosim
 OQ        := obj_requant
 OF        := obj_fp8mul
+OA        := obj_attention
 
-.PHONY: all sim sim-requant sim-fp8mul cosim lint clean
+.PHONY: all sim sim-requant sim-fp8mul sim-attention cosim lint clean
 
-all: sim sim-requant sim-fp8mul cosim
+all: sim sim-requant sim-fp8mul sim-attention cosim
 
 # --- MAC array, random INT8 ---------------------------------------------------
 $(OG)/Vgemm_array: gemm_array.sv tb_gemm.cpp
@@ -39,6 +40,23 @@ sim-fp8mul: $(OF)/Vfp8_mul fp8_mul_vectors.bin
 fp8_mul_vectors.bin: ../bittrue/gen_fp8_mul_vectors.py ../bittrue/fp8.py
 	cd ../bittrue && $(abspath $(PY)) gen_fp8_mul_vectors.py
 
+# --- windowed attention head, bit-exact --------------------------------------
+$(OA)/Vattention_head: attention_head.sv exp_lut.svh inv_lut.svh tb_attention.cpp
+	$(VERILATOR) --cc --exe --build -j 0 -Wall -Wno-fatal \
+		--top-module attention_head -Mdir $(OA) attention_head.sv tb_attention.cpp
+
+sim-attention: $(OA)/Vattention_head attention_vectors.bin
+	./$(OA)/Vattention_head attention_vectors.bin
+
+attention_vectors.bin: ../bittrue/attention.py
+	cd ../bittrue && $(abspath $(PY)) attention.py --gen 20000 $(abspath ../rtl/attention_vectors.bin)
+
+exp_lut.svh: ../bittrue/attention.py
+	cd ../bittrue && $(abspath $(PY)) attention.py --emit-lut $(abspath exp_lut.svh)
+
+inv_lut.svh: ../bittrue/attention.py
+	cd ../bittrue && $(abspath $(PY)) attention.py --emit-inv-lut $(abspath inv_lut.svh)
+
 # --- requant ----------------------------------------------------------------
 $(OQ)/Vrequant: requant.sv tb_requant.cpp
 	$(VERILATOR) --cc --exe --build -j 0 -Wall -Wno-fatal \
@@ -47,10 +65,11 @@ $(OQ)/Vrequant: requant.sv tb_requant.cpp
 sim-requant: $(OQ)/Vrequant
 	./$(OQ)/Vrequant 200000
 
-lint: gemm_array.sv requant.sv fp8_mul.sv
+lint: gemm_array.sv requant.sv fp8_mul.sv attention_head.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module gemm_array gemm_array.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module requant requant.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module fp8_mul fp8_mul.sv
+	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module attention_head attention_head.sv
 
 clean:
-	rm -rf $(OG) $(OC) $(OQ) $(OF)
+	rm -rf $(OG) $(OC) $(OQ) $(OF) $(OA) attention_vectors.bin

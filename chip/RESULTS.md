@@ -166,6 +166,39 @@ positive gain on the trained pilot pattern; 256-QAM, and any pilot-pattern
 change at high order, need retraining or an explicit bias constraint. This is a
 negative result and it narrows the claim.
 
+### Coded BER (does the gain survive FEC?)
+
+Uncoded BER is the right metric for comparing channel estimators, but a receiver
+ships with FEC. The question is whether a +0.7…1.9 dB estimator gain still buys
+anything after decoding. `chip/model/coded.py` maps a rate-1/2, K=7 convolutional
+code (G1=0o133, G2=0o171) onto one slot and decodes with soft Viterbi. This is a
+stand-in with a known AWGN curve, not 5G LDPC; it isolates the estimator's effect
+from code-specific behaviour.
+
+```bash
+./.venv/bin/python chip/model/coded.py --frames 100 --snrs 0 2 4 6
+./.venv/bin/python chip/model/coded.py --frames 150 --snrs 8 10 12
+```
+
+| SNR | BER LS | BER neural | ΔBER | BLER LS | BLER neural |
+|---|---|---|---|---|---|
+| 0 dB  | 3.696e-01 | 3.324e-01 | +10.1 % | 1.000 | 1.000 |
+| 2 dB  | 2.840e-01 | 2.481e-01 | +12.7 % | 1.000 | 1.000 |
+| 4 dB  | 2.044e-01 | 1.708e-01 | +16.5 % | 1.000 | 1.000 |
+| 6 dB  | 1.333e-01 | 1.040e-01 | +22.0 % | 0.980 | 0.980 |
+| 8 dB  | 8.529e-02 | 6.361e-02 | +25.4 % | 0.913 | 0.867 |
+| 10 dB | 5.270e-02 | 3.884e-02 | +26.3 % | 0.867 | 0.807 |
+| 12 dB | 3.225e-02 | 2.257e-02 | +30.0 % | 0.773 | 0.720 |
+
+The **relative** gain is preserved and grows after decoding: the estimator's
+lower input BER feeds the Viterbi decoder fewer unreliable bits, so the
+percentage improvement is larger than uncoded (+10 % at 0 dB rising to +30 % at
+12 dB). BLER improves in the same direction but only modestly (0.913→0.867 at
+8 dB), because one codeword spans one slot: a deep fade corrupts a burst that the
+code cannot average out. Closing that needs cross-slot interleaving or LDPC, and
+is out of scope for this revision. The honest claim is **estimator BER gain
+survives FEC; block-level gain is real but limited by the single-slot codeword.**
+
 ### What the receiver actually is
 
 The network predicts a **correction to the LS channel estimate** and keeps the
@@ -308,7 +341,43 @@ number, so they saturated to −128 instead of +127. The fix is one bit of
 headroom (`IW+1`) before the add. This is exactly what a bit-exact testbench is
 for: 7 wrong outputs in 200,000 would have been invisible in a BER curve.
 
-## 5. Synthesis (Yosys, generic cells)
+### Windowed-attention head
+
+The MAC array covers QKV and output projections. The part of the NRE with no
+other verified implementation is the **softmax and weighted sum**, so that is
+what `chip/rtl/attention_head.sv` implements: one head, one 8-RE window, D=8,
+INT8 in and out, integer-only.
+
+Numeric contract (`chip/bittrue/attention.py`, bit-true Python reference):
+
+```
+dot = Q·Kᵀ                              int32
+q   = (dot * 91 + 128) >>> 8            scale 1/√8, round-half-up
+x   = q − max_j q                       x ≤ 0
+e   = EXP_LUT[min(8·(−x), 255)]         Q0.8, 256·exp(−idx/8)
+p   = (e · (65536/Σe) + 128) >>> 8      Q0.8 softmax weights
+out = round(Σ_j p_j·V_j / 256)          saturated int8
+```
+
+The exponential is a 256-entry LUT (generated from the same Python module, so
+RTL and reference cannot drift); the softmax normaliser uses a 1793-entry
+reciprocal LUT that is exactly `floor(65536/esum)` over the reachable range
+`esum ∈ [256, 2048]`, so it introduces no numeric change versus a divider and
+keeps synthesis tractable.
+
+```
+make -C chip/rtl sim-attention
+checked 20016 attention windows (1281024 outputs), 0 mismatches
+```
+
+The vector set is 20,000 uniform-random windows plus structured edge cases
+(zeros, all −128, all +127, identical rows, one-hot), and it is checked
+element-by-element against the Python reference. The self-tests also pin three
+properties: uniform scores give the column mean of V, doubling Q and K sharpens
+attention, and the row max is always exactly zero so the exponential never
+divides by zero.
+
+
 
 `chip/synth/synth.sh`:
 
@@ -336,12 +405,16 @@ as such in `ARCHITECTURE.md`.
 | Learned estimator on 64-QAM, same checkpoint | **measured**, +0.4–0.8 dB on the trained pilot pattern (§1) |
 | Learned estimator on 256-QAM, same checkpoint | **negative result** — +0.7 dB at 20 dB, reverses at 25–30 dB (§1) |
 | Learned estimator on denser pilots, high-order QAM | **negative result** — −1.2 to −9.5 dB (§1) |
+| Estimator BER gain survives FEC | **measured**, +10→+30 % coded BER over 0–12 dB (§1) |
+| Coded BLER gain | **measured but limited** — single-slot codeword, 0.913→0.867 at 8 dB (§1) |
 | E4M3 costs <0.2 dB | **measured**, +1.8 % BER (§3) |
 | FP8 beats global-scale INT8 by 9.6 dB on conv1 | **measured** (§4) |
 | MAC array is bit-exact on random INT8 | **measured**, 4.1M MACs (§4) |
 | MAC array is bit-exact on real trained weights | **measured**, 7.7M MACs (§4) |
 | FP8 multiplier is bit-exact, exhaustively | **measured**, 65,536/65,536 products (§4) |
 | Requant is bit-exact | **measured**, 200k values (§4) |
+| Windowed-attention head is bit-exact | **measured**, 20,016 windows / 1.28M outputs (§4) |
+| Checkpoint provenance is pinned | **measured**, SHA-256 manifest (`neurorx.manifest.json`) |
 | Design synthesises clean | **measured**, 67,416 cells (§5) |
 | sky130 area / Fmax / power | **projected** — no PDK here |
 | 85 TOPS at a 0.5 ms slot | **projected** — needs 441 tiles |

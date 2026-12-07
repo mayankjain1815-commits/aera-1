@@ -132,6 +132,14 @@ Per stream, per RE:
 **Why bounded window W=8:** it makes compute **linear in bandwidth** (SWAN-Rx) and
 gives a fixed-size attention tile — no full-grid attention, no quadratic blowup.
 
+**Verified macro (this revision).** `chip/rtl/attention_head.sv` implements one
+head (W=8, D=8) end-to-end in integers — `Q·Kᵀ`, 1/√8 scaling, max subtraction,
+a 256-entry exp LUT, a 1793-entry reciprocal LUT (exact `floor(65536/Σe)`), the
+weighted sum and a symmetric round to INT8. It is bit-exact against
+`chip/bittrue/attention.py` on 20,016 windows / 1.28M outputs. The block is
+combinational as a functional reference; the production version pipelines one
+query per cycle and reuses the same LUTs, which is what the area budget assumes.
+
 **Sharing:** weights are shared across all 8 streams and all subcarriers. Only
 activations scale.
 

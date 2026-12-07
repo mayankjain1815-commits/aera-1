@@ -1,0 +1,8 @@
+coded selftest OK  (rate-1/2 K=7, noiseless round-trip exact; 0 bit errors at 14% weak-bit flips)
+rate-1/2 K=7 conv code, QPSK, 100 slots/point (pilot_sc=12, pilot_syms=(2,))
+
+  SNR     BER ls     BER nn   BLER ls   BLER nn     ΔBER
+   0   3.696e-01  3.324e-01     1.000     1.000   +10.1%
+   2   2.840e-01  2.481e-01     1.000     1.000   +12.7%
+   4   2.044e-01  1.708e-01     1.000     1.000   +16.5%
+   6   1.333e-01  1.040e-01     0.980     0.980   +22.0%

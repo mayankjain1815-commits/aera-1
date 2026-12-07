@@ -210,6 +210,25 @@ It is verified by enumeration rather than sampling: every one of the 65,536
 input pairs matches the reference. That is a stronger claim than the MAC array's
 random test, and it is cheap because the input space is small enough to exhaust.
 
+### 5.6 Windowed-attention head
+
+The projections are GEMMs; the softmax is the piece with no other reference
+implementation. `attention_head.sv` takes one head, one 8-RE window and D=8, and
+does the whole inner loop in integers: `Q·Kᵀ`, a fixed-point scale, a row-max
+subtraction, a 256-entry exponential LUT (Q0.8), a 1793-entry reciprocal LUT
+that is exactly `floor(65536/esum)`, the weighted sum and a symmetric round to
+INT8. Both LUTs are generated from the same Python module that defines the
+reference, so the two cannot drift.
+
+The reference is `chip/bittrue/attention.py`; the testbench replays 20,000
+uniform-random windows plus structured edge cases (all zeros, all −128, all
++127, identical rows, one-hot) and compares every output element. Result:
+**20,016 windows, 1,281,024 outputs, zero mismatches.** Three properties are
+also pinned in the reference self-test: uniform scores give the column mean of
+V, scaling Q and K sharpens attention, and the row maximum is exactly zero so Σe
+is never zero. The reciprocal LUT is checked against integer division for every
+reachable denominator in the reference self-test.
+
 ## 6. Results
 
 | SNR | LS+MMSE BER | AERA-1 BER | ΔBER | Equivalent gain |
@@ -277,6 +296,25 @@ constellation spacing, so the same bias is harmless for QPSK, visible for
 weights support QPSK and 16-QAM, give a reduced gain on 64-QAM, and should not
 be deployed on 256-QAM without retraining.**
 
+### 6.3 Coded BER
+
+A rate-1/2, K=7 convolutional code (soft Viterbi) stands in for LDPC to test
+whether the estimator gain survives FEC. It is not 5G LDPC, but it has a known
+AWGN curve and isolates the estimator's effect.
+
+| SNR | BER LS | BER neural | ΔBER | BLER LS → neural |
+|---|---|---|---|---|
+| 0 dB | 3.696e-1 | 3.324e-1 | +10.1 % | 1.000 → 1.000 |
+| 4 dB | 2.044e-1 | 1.708e-1 | +16.5 % | 1.000 → 1.000 |
+| 8 dB | 8.529e-2 | 6.361e-2 | +25.4 % | 0.913 → 0.867 |
+| 12 dB | 3.225e-2 | 2.257e-2 | +30.0 % | 0.773 → 0.720 |
+
+The relative gain **grows** after decoding (+10 % at 0 dB to +30 % at 12 dB),
+because fewer unreliable bits reach the decoder. BLER improves in the same
+direction but only modestly: one codeword spans one slot, so a deep fade
+corrupts a burst the code cannot average out. Cross-slot interleaving or LDPC is
+needed for a block-level number, and is left out of this revision.
+
 Synthesis (Yosys, generic cells): **67,416 cells**, 4,096 flip-flops, 0 problems.
 Area and Fmax are not measured — no sky130 liberty on this machine — so the
 5 nm figures in `ARCHITECTURE.md` remain estimates and are labelled as such.
@@ -285,6 +323,9 @@ Area and Fmax are not measured — no sky130 liberty on this machine — so the
 
 - **Simulated channel only.** No field data, no measured channel sounder. The
   known adversarial sensitivity of neural receivers [R18] is untested here.
+- **Coded numbers use a stand-in code.** The rate-1/2 K=7 convolutional code is
+  one codeword per slot with no cross-slot interleaving, so BLER is pessimistic;
+  the BER trend is the transferable result, not the absolute BLER.
 - **Limited modulation coverage.** The gain transfers to 16-QAM (+0.6–1.1 dB)
   and, smaller, to 64-QAM (+0.4–0.8 dB) on the trained pilot pattern. On 256-QAM
   it reverses at 25–30 dB, and off the training pilot pattern it is worse for
@@ -314,8 +355,8 @@ at a 1.8 % BER cost, and maps onto a verified MAC array. That is the shape of a
 block you could actually put in a 6G receive chain: small, bypassable, exact
 where it matters, learned where it helps.
 
-Next: retraining with a bias constraint for high-order QAM, coded BLER, the
-windowed-attention block, and sky130 timing closure on the GPU host.
+Next: retraining with a bias constraint for high-order QAM, LDPC with cross-slot
+interleaving, and sky130 timing closure on the GPU host.
 
 ---
 
