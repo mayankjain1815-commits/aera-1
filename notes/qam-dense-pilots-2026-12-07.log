@@ -1,0 +1,31 @@
+64-QAM dense pilots
+QAM selftest OK  (16/64 unit power, Gray round-trip, QPSK ML == baseline)
+
+64-QAM data, QPSK pilots, checkpoint neurorx.pt  (pilot_sc=6, pilot_syms=(2, 11))  (60 frames/point, ± is 1 s.e. paired)
+
+  SNR   baseline     neural     ΔBER      ±
+   5   3.396e-01  3.400e-01    -0.1%   0.4
+  10   2.475e-01  2.509e-01    -1.4%   0.7
+  15   1.553e-01  1.604e-01    -3.3%   1.1
+  20   8.043e-02  9.425e-02   -17.2%   1.9
+
+equivalent gain:
+     5 dB  -0.02 dB
+    10 dB  -0.21 dB
+    15 dB  -0.35 dB
+    20 dB  -1.20 dB
+
+256-QAM dense pilots
+QAM selftest OK  (16/64 unit power, Gray round-trip, QPSK ML == baseline)
+
+256-QAM data, QPSK pilots, checkpoint neurorx.pt  (pilot_sc=6, pilot_syms=(2, 11))  (60 frames/point, ± is 1 s.e. paired)
+
+  SNR   baseline     neural     ΔBER      ±
+  20   1.419e-01  1.586e-01   -11.7%   1.4
+  25   7.754e-02  1.301e-01   -67.9%   2.5
+  30   3.776e-02  1.335e-01  -253.5%   6.2
+
+equivalent gain:
+    20 dB  -0.92 dB
+    25 dB  -4.28 dB
+    30 dB  -9.49 dB

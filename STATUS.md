@@ -63,8 +63,11 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
   fixed a real rounding bug (dropped sticky bit, 660/65,536 one-ULP errors)
 - ✅ RTL `requant` bit-exact (200k values); **found and fixed a real overflow bug**
 - ✅ Yosys synthesis: 67,416 cells, 4,096 flops, 0 problems
-- ✅ 16-QAM generality: same QPSK-trained checkpoint holds **+0.6–1.1 dB** on
-  16-QAM (max-log ML demapper), confirming it learned channel structure
+- ✅ 16-QAM generality: same QPSK-trained checkpoint holds **+0.6–1.1 dB**
+  (max-log ML demapper), confirming it learned channel structure
+- ✅ 64-QAM: **+0.4–0.8 dB** on the trained pilot pattern (same checkpoint)
+- ⚠️ 256-QAM: **negative result** — +0.72 dB at 20 dB, then −0.88 / −5.94 dB at
+  25/30 dB; denser pilots make high-order QAM worse. See `chip/RESULTS.md` §1.
 - ✅ `chip/RESULTS.md` + `chip/PAPER.md` + `scripts/reproduce.sh` (11 stages)
 - ⬜ Attention block in RTL (week 2)
 - ⬜ sky130 area/Fmax (needs Docker/OpenLane — no Docker on this Mac)

@@ -113,6 +113,59 @@ error, but the *relative* recovery of the estimator is intact. That is the
 strongest evidence that the model learned channel structure rather than a QPSK
 shortcut.
 
+### Modulation generality: 64-QAM and 256-QAM
+
+The architecture estimates a *channel*, so in principle the data constellation is
+irrelevant. The **trained weights** are not: the gain shrinks as the constellation
+tightens, and it reverses for 256-QAM. Same checkpoint, same sparse deployment
+pilots (`pilot_sc=12`, symbol 2), Gray-coded data, max-log ML demapper, 60 frames.
+
+```
+./.venv/bin/python chip/model/qam.py --mod 64  --frames 60 --snrs 5 10 15 20
+./.venv/bin/python chip/model/qam.py --mod 256 --frames 60 --snrs 20 25 30
+```
+
+| 64-QAM SNR | LS+MMSE | Neural | ΔBER (paired) | Equivalent gain |
+|---|---|---|---|---|
+| 5 dB  | 3.538e-01 | 3.454e-01 | +2.4 % ± 0.3 | +0.45 dB |
+| 10 dB | 2.699e-01 | 2.625e-01 | +2.8 % ± 0.6 | +0.40 dB |
+| 15 dB | 1.904e-01 | 1.822e-01 | +4.3 % ± 0.9 | +0.61 dB |
+| 20 dB | 1.324e-01 | 1.250e-01 | +5.6 % ± 1.3 | +0.80 dB |
+
+| 256-QAM SNR | LS+MMSE | Neural | ΔBER (paired) | Equivalent gain |
+|---|---|---|---|---|
+| 20 dB | 2.008e-01 | 1.950e-01 | +2.9 % ± 0.9 | +0.72 dB |
+| 25 dB | 1.640e-01 | 1.700e-01 | −3.6 % ± 1.2 | −0.88 dB |
+| 30 dB | 1.447e-01 | 1.704e-01 | −17.8 % ± 1.6 | −5.94 dB |
+
+Two mechanisms explain this, and both are measurable.
+
+1. **The pilot pattern, not thermal noise, sets the floor.** With one pilot
+   symbol, LS holds the channel constant in time across 14 symbols; at 200 Hz
+   Doppler that is ≈0.6 rad of unmodelled phase. In a separate 40-frame
+   perfect-CSI diagnostic (seed 77), BER is 1.9e-2 (16-QAM, 20 dB), 4.6e-2
+   (64-QAM, 20 dB) and 2.3e-2 (256-QAM, 30 dB), versus LS+ML 6.7e-2 / 1.15e-1 /
+   1.53e-1. The headroom is real, but it is *interpolation error*; the network
+   can only remove it while its output bias stays below the decision margin.
+2. **The margin shrinks with modulation order.** Off the trained pilot pattern
+   (denser pilots, `pilot_sc=6`, symbols 2 and 11) the same weights are *worse*
+   for high-order QAM, even though QPSK improves under the same change (§1):
+
+| Off-pattern (dense pilots) | LS+MMSE | Neural | ΔBER (paired) | Equivalent gain |
+|---|---|---|---|---|
+| 64-QAM, 20 dB  | 8.043e-02 | 9.425e-02 | −17.2 % ± 1.9 | −1.20 dB |
+| 256-QAM, 20 dB | 1.419e-01 | 1.586e-01 | −11.7 % ± 1.4 | −0.92 dB |
+| 256-QAM, 25 dB | 7.754e-02 | 1.301e-01 | −67.9 % ± 2.5 | −4.28 dB |
+| 256-QAM, 30 dB | 3.776e-02 | 1.335e-01 | −253.5 % ± 6.2 | −9.49 dB |
+
+The estimator's bias is negligible against QPSK decision boundaries but exceeds
+the margin of 64/256-QAM. "Modulation-agnostic" therefore describes the
+**architecture**, not this checkpoint. The defensible deployment statement is:
+QPSK and 16-QAM are supported by the shipped weights; 64-QAM keeps a smaller
+positive gain on the trained pilot pattern; 256-QAM, and any pilot-pattern
+change at high order, need retraining or an explicit bias constraint. This is a
+negative result and it narrows the claim.
+
 ### What the receiver actually is
 
 The network predicts a **correction to the LS channel estimate** and keeps the
@@ -280,6 +333,9 @@ as such in `ARCHITECTURE.md`.
 | OFDM + LS/MMSE reproduce theory (Rayleigh 1/SNR slope) | **measured** |
 | Learned estimator beats LS+MMSE by 0.7–1.9 dB | **measured**, table §1 |
 | Learned estimator transfers to 16-QAM | **measured**, +0.6–1.1 dB (§1) |
+| Learned estimator on 64-QAM, same checkpoint | **measured**, +0.4–0.8 dB on the trained pilot pattern (§1) |
+| Learned estimator on 256-QAM, same checkpoint | **negative result** — +0.7 dB at 20 dB, reverses at 25–30 dB (§1) |
+| Learned estimator on denser pilots, high-order QAM | **negative result** — −1.2 to −9.5 dB (§1) |
 | E4M3 costs <0.2 dB | **measured**, +1.8 % BER (§3) |
 | FP8 beats global-scale INT8 by 9.6 dB on conv1 | **measured** (§4) |
 | MAC array is bit-exact on random INT8 | **measured**, 4.1M MACs (§4) |

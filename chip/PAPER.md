@@ -245,7 +245,7 @@ with zero) and largest with denser pilots. A domain-randomised retrain that drew
 Doppler per frame from {50, 100, 200, 400} Hz was worse at all eight points and
 was discarded: capacity, not training diversity, is the binding constraint.
 
-### 6.2 Modulation generality (16-QAM)
+### 6.2 Modulation generality (16/64/256-QAM)
 
 The checkpoint is trained on QPSK but estimates the *channel*, not the symbol.
 To test that this is not a QPSK shortcut, the same checkpoint is evaluated on
@@ -260,9 +260,22 @@ estimated channel (`chip/model/qam.py`, 60 frames, paired):
 | 20 dB | 6.305e-02 | 5.682e-02 | −9.9 % | +1.08 dB |
 
 The gain holds and keeps the same shape (larger where interpolation error
-dominates). Absolute BER is higher because 16-QAM is more sensitive to channel
-error, but the relative recovery transfers — evidence the network learned
-channel structure.
+dominates). It shrinks with higher-order QAM: the same weights give
++0.45/+0.40/+0.61/+0.80 dB on 64-QAM at 5/10/15/20 dB, and on 256-QAM +0.72 dB
+at 20 dB but −0.88 dB at 25 dB and −5.94 dB at 30 dB. Off the trained pilot
+pattern (denser pilots) they are worse for high-order QAM even though QPSK
+improves under the same change: −1.20 dB (64-QAM, 20 dB), −9.49 dB (256-QAM,
+30 dB).
+
+The mechanism follows from the residual formulation in §4 and the robustness
+result in §6.1. With a single pilot symbol the LS error is
+dominated by unmodelled time variation, and a learned post-filter helps only
+while its bias is smaller than the decision margin. That margin scales with the
+constellation spacing, so the same bias is harmless for QPSK, visible for
+16-QAM, and fatal for 256-QAM. The defensible claim is therefore narrower than
+"modulation-agnostic": **the architecture is modulation-agnostic; the shipped
+weights support QPSK and 16-QAM, give a reduced gain on 64-QAM, and should not
+be deployed on 256-QAM without retraining.**
 
 Synthesis (Yosys, generic cells): **67,416 cells**, 4,096 flip-flops, 0 problems.
 Area and Fmax are not measured — no sky130 liberty on this machine — so the
@@ -272,8 +285,10 @@ Area and Fmax are not measured — no sky130 liberty on this machine — so the
 
 - **Simulated channel only.** No field data, no measured channel sounder. The
   known adversarial sensitivity of neural receivers [R18] is untested here.
-- **Limited modulation coverage.** The gain transfers to 16-QAM (+0.6–1.1 dB),
-  but 64-QAM / 256-QAM and coded BLER (HARQ, LDPC) are not yet measured.
+- **Limited modulation coverage.** The gain transfers to 16-QAM (+0.6–1.1 dB)
+  and, smaller, to 64-QAM (+0.4–0.8 dB) on the trained pilot pattern. On 256-QAM
+  it reverses at 25–30 dB, and off the training pilot pattern it is worse for
+  high-order QAM (§6.2). Coded BLER (HARQ, LDPC) is not measured.
 - **CNN proxy.** The deployed block is windowed attention (`d=32, W=8`), which is
   cheaper (24,576 vs 57,664 MAC/RE) and has a larger receptive field. The BER
   result transfers; the area number does not.
@@ -299,8 +314,8 @@ at a 1.8 % BER cost, and maps onto a verified MAC array. That is the shape of a
 block you could actually put in a 6G receive chain: small, bypassable, exact
 where it matters, learned where it helps.
 
-Next: the windowed-attention block, 16/64-QAM, and a sky130 timing closure on the
-GPU host.
+Next: retraining with a bias constraint for high-order QAM, coded BLER, the
+windowed-attention block, and sky130 timing closure on the GPU host.
 
 ---
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-16-/64-QAM generality check for the AERA-1 channel estimator.
+16-/64-/256-QAM generality check for the AERA-1 channel estimator.
 
 The network estimates the *channel*, which is modulation-agnostic.  QPSK was
 used for training because it makes the headroom easy to see.  This script asks
@@ -17,7 +17,8 @@ given the (estimated) channel — the same decision rule the QPSK path uses, so
 the comparison isolates the estimator.
 
     python3 qam.py --mod 64 --frames 60
-    python3 qam.py --mod 16 --frames 60
+    python3 qam.py --mod 256 --frames 60 --snrs 20 25 30
+    python3 qam.py --mod 256 --pilot-sc 6 --pilot-syms 2 11   # denser pilots
 """
 import argparse
 import os
@@ -57,7 +58,7 @@ def _axis_levels(nbits):
 
 def constellation(mod):
     """Return (symbols[M], labels[M, 2*nbits]) with Gray labelling, MSB first."""
-    nbits = {16: 2, 64: 3}[mod]
+    nbits = {16: 2, 64: 3, 256: 4}[mod]
     lv = _axis_levels(nbits)
     syms, labs = [], []
     for gi in range(2 ** nbits):
@@ -71,11 +72,12 @@ def constellation(mod):
 
 def modulate(bits, mod):
     """Gray-coded square QAM. bits shape (..., 2*nbits) -> complex symbols."""
-    nbits = {16: 2, 64: 3}[mod]
+    nbits = {16: 2, 64: 3, 256: 4}[mod]
     lv = _axis_levels(nbits)
     b = bits.astype(np.int64)
-    gi = np.zeros(b.shape[:-2], np.int64)
-    gq = np.zeros(b.shape[:-2], np.int64)
+    # bits is (..., 2*nbits): keep the whole leading shape, not shape[:-2].
+    gi = np.zeros(b.shape[:-1], np.int64)
+    gq = np.zeros(b.shape[:-1], np.int64)
     for k in range(nbits):
         gi = (gi << 1) | b[..., k]
         gq = (gq << 1) | b[..., nbits + k]
@@ -110,7 +112,7 @@ def ml_llr16(H, y, sigma2):
 
 def gen_frame(rng, snr_db, cfg, mod):
     """Like nr_neural_rx.gen_frame but with M-QAM data and QPSK pilots."""
-    nbits = {16: 2, 64: 3}[mod]
+    nbits = {16: 2, 64: 3, 256: 4}[mod]
     bits = rng.integers(0, 2, size=(cfg["n_sym"], cfg["n_sc"], 2 * nbits), dtype=np.int8)
     x = modulate(bits, mod)
     pm = M.make_pilot_mask(cfg)
@@ -155,11 +157,22 @@ def run(model, cfg, snr, frames, mod, seed=9001):
 
 
 def _selftest():
-    for mod in (16, 64):
+    for mod in (16, 64, 256):
         s, l = constellation(mod)
         assert abs(np.mean(np.abs(s) ** 2) - 1.0) < 1e-12, f"{mod}-QAM not unit power"
         assert len(np.unique(s)) == mod
         assert np.allclose(modulate(l, mod), s), f"{mod}-QAM Gray map does not round-trip"
+    # 3-D batch (n_sym, n_sc, 2*nbits) must match the flattened 2-D batch.
+    # Regression: the old code used b.shape[:-2] and only worked for 2-D input.
+    for mod in (16, 64, 256):
+        nb = {16: 2, 64: 3, 256: 4}[mod]
+        r = np.random.default_rng(mod)
+        bb = r.integers(0, 2, size=(3, 5, 2 * nb), dtype=np.int8)
+        xs = modulate(bb, mod)
+        assert xs.shape == (3, 5), f"{mod}-QAM 3-D batch shape {xs.shape}"
+        assert np.array_equal(xs.reshape(-1),
+                              modulate(bb.reshape(-1, 2 * nb), mod)), \
+            f"{mod}-QAM 3-D and 2-D batches disagree"
     # The generic ML rule must reproduce the QPSK baseline's decisions exactly.
     qs = np.array([1 + 1j, -1 + 1j, 1 - 1j, -1 - 1j]) / np.sqrt(2)
     ql = np.array([[0, 0], [1, 0], [0, 1], [1, 1]])
@@ -174,13 +187,18 @@ def _selftest():
         llr[..., k] = d[..., one].min(-1) - d[..., ~one].min(-1)
     assert np.array_equal(M.llr_to_bits(llr),
                           M.llr_to_bits(M.baseline_llr(y, s2, cfg)))
-    print("QAM selftest OK  (16/64 unit power, Gray round-trip, QPSK ML == baseline)\n")
+    print("QAM selftest OK  (16/64/256 unit power, Gray round-trip, 3-D batching,"
+          " QPSK ML == baseline)\n")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default=os.path.join(HERE, "neurorx.pt"))
-    ap.add_argument("--mod", type=int, choices=(16, 64), default=16)
+    ap.add_argument("--mod", type=int, choices=(16, 64, 256), default=16)
+    ap.add_argument("--pilot-sc", type=int, default=None,
+                    help="override subcarrier pilot spacing (default: checkpoint)")
+    ap.add_argument("--pilot-syms", type=int, nargs="+", default=None,
+                    help="override pilot OFDM symbols (default: checkpoint)")
     ap.add_argument("--snrs", type=float, nargs="+", default=[5, 10, 15, 20])
     ap.add_argument("--frames", type=int, default=60)
     a = ap.parse_args()
@@ -189,8 +207,13 @@ def main():
     model, ckcfg = M.load_model(a.ckpt)
     cfg = dict(M.CFG)
     cfg.update({k: v for k, v in ckcfg.items() if k in cfg})
+    if a.pilot_sc is not None:
+        cfg["pilot_sc"] = a.pilot_sc
+    if a.pilot_syms is not None:
+        cfg["pilot_syms"] = tuple(a.pilot_syms)
 
     print(f"{a.mod}-QAM data, QPSK pilots, checkpoint {os.path.basename(a.ckpt)}"
+          f"  (pilot_sc={cfg['pilot_sc']}, pilot_syms={cfg['pilot_syms']})"
           f"  ({a.frames} frames/point, ± is 1 s.e. paired)\n")
     print(f"{'SNR':>5} {'baseline':>10} {'neural':>10} {'ΔBER':>8} {'±':>6}")
     res = {}
@@ -200,6 +223,9 @@ def main():
         print(f"{snr:4.0f}  {mb:10.3e} {mn:10.3e} {100*md/mb:+7.1f}% {100*sd/mb:5.1f}")
 
     xs = np.array(sorted(res)); ys = np.array([res[s][0] for s in xs])
+    if len(xs) < 2:
+        print("\nequivalent gain: needs at least two SNR points")
+        return
     z = -np.log10(ys)
 
     def snr_at(ber):

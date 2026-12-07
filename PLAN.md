@@ -20,7 +20,7 @@ entitlement) is already active, so it is no longer on the critical path.
 | Program | NVIDIA AI Aerial **Active** (Evaluation, term 2031-12-04). Local repos cloned, venv ready. |
 | NGC org | Console accessible; profile/teams/service keys still to be configured. |
 | Chip | Gates **G1–G4 met**: model beats LS+MMSE, FP8 penalty measured, INT8/FP8 RTL bit-exact, real-weight co-sim clean. |
-| Chip gaps | Attention tile, softmax LUT, sky130 area/Fmax/power, 64/256-QAM, coded BLER. |
+| Chip gaps | Attention tile, softmax LUT, sky130 area/Fmax/power, coded BLER. |
 | Team | 1 person (you). Roles defined in `docs/team.md`; first hire = RTL/verification. |
 
 ---
@@ -67,7 +67,7 @@ Priority: **P0 = this month**, **P1 = this month if capacity**, **P2 = next**.
 | ID | Item | Pri | Who | Est | Gate |
 |---|---|---|---|---|---|
 | B1 | `git init` + first commit + `.gitignore` hardening | P0 | me ✅ | done | — |
-| B2 | 64-QAM and 256-QAM generality (`qam.py`) | P0 | me | 2 h | G2 |
+| B2 | 64-QAM and 256-QAM generality (`qam.py`) | P0 | me ✅ | done | G2 |
 | B3 | Coded-BLER check (LDPC-lite, HARQ-lite) | P0 | me | half day | G2b |
 | B4 | Checkpoint provenance manifest (SHA-256 + config) | P0 | me | 1 h | G3 |
 | B5 | Windowed-attention RTL + bit-exact co-sim | P0 | me | 3–4 d | G4b |

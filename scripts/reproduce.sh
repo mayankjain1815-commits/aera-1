@@ -38,8 +38,10 @@ echo "== 8/11  channel-mismatch robustness (120 frames) =="
 $PY chip/model/robustness.py --frames 120
 
 echo
-echo "== 9/11  16-QAM generality (60 frames) =="
+echo "== 9/11  modulation generality: 16/64/256-QAM (60 frames) =="
 $PY chip/model/qam.py --snrs 5 10 15 20 --frames 60
+$PY chip/model/qam.py --mod 64  --frames 60 --snrs 5 10 15 20
+$PY chip/model/qam.py --mod 256 --frames 60 --snrs 20 25 30
 
 echo
 echo "== 10/11  FP8 quantisation penalty + compute budget =="
