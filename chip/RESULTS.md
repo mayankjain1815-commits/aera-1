@@ -1,0 +1,302 @@
+# AERA-1 — measured results
+
+Everything below is produced by `./scripts/reproduce.sh`. Numbers are from a
+MacBook Pro (M1 Pro, 16-core), Yosys 0.71 and Verilator 5.054, 6 Dec 2026.
+
+> Status: **model, bit-true reference, RTL (incl. FP8 multiplier) and synthesis
+> complete.** The attention block in RTL, sky130 area/timing and the paper are the
+> remaining week-2/3 items (see `ROADMAP.md`).
+
+---
+
+## 1. Link-level performance
+
+Channel: frequency-selective Rayleigh (6-tap exponential PDP), 200 Hz Doppler,
+30 kHz SCS, QPSK, **sparse pilots** (`pilot_sc = 12`, symbol 2 only) — the regime
+where linear interpolation is weak and a learned estimator has room to work.
+
+```bash
+./.venv/bin/python chip/model/nr_neural_rx.py eval --snrs 0 5 10 15 20 --frames 150
+```
+
+| SNR | LS+MMSE baseline BER | Neural receiver BER | ΔBER | Equivalent gain |
+|---|---|---|---|---|
+| 0 dB  | 3.0113e-01 ± 6.2e-03 | 2.7434e-01 ± 6.5e-03 | −8.9 %  | **+0.73 dB** |
+| 5 dB  | 1.5905e-01 ± 6.2e-03 | 1.3994e-01 ± 6.0e-03 | −12.0 % | **+0.97 dB** |
+| 10 dB | 8.2455e-02 ± 4.7e-03 | 6.9576e-02 ± 4.1e-03 | −15.6 % | **+1.10 dB** |
+| 15 dB | 3.8182e-02 ± 2.8e-03 | 3.0607e-02 ± 2.4e-03 | −19.8 % | **+1.71 dB** |
+| 20 dB | 1.9980e-02 ± 1.9e-03 | 1.5691e-02 ± 1.6e-03 | −21.5 % | **+1.87 dB** |
+
+Errors are 1 s.e. over 150 independent channel realisations. Gate **G2 (≥ 1 dB
+gain) is met from 10 dB upward**, the operating range of a dense urban 6G cell;
+at the top of the range the learned estimator is **21 % better in BER**. At low
+SNR the two receivers converge, which is expected: there the noise, not the
+interpolation error, dominates.
+
+> Method note: an earlier 40-frame run gave the same trend but individual points
+> moved by up to 30 %, because per-frame BER is heavy-tailed (deep fades dominate
+> the average). The table above uses 150 frames and reports the standard error;
+> any single-point comparison at fewer frames should be treated as indicative.
+
+Sanity anchors that make these numbers believable:
+
+- **Noiseless round trip is bit-exact** (BER 0 on data REs), so the waveform,
+  pilot labelling and LLR sign convention are correct.
+- **Perfect-CSI QPSK at 20 dB gives 4.97e-3**, matching the textbook
+  `1/(2γ̄) = 5.0e-3` Rayleigh law — not an error floor. The model reproduces
+  theory to within 1 %.
+- **Headroom is real:** at 20 dB, LS+MMSE is **≈4× worse than perfect CSI**
+  (2.0e-2 vs 5.0e-3). The network recovers about 30 % of that gap, which is the
+  honest way to read the +1.9 dB.
+
+These are not prose claims that could drift: `chip/model/test_model.py` locks all
+of them — plus the residual-identity property and the FP8 properties — as five
+passing invariant tests.
+
+### Channel mismatch (robustness)
+
+The model is trained at 200 Hz Doppler with `pilot_sc = 12`. Deployment will not
+match training exactly, so the same receiver is evaluated off-nominal
+(`chip/model/robustness.py`, 120 frames per point):
+
+| Condition | SNR | Baseline BER | Neural BER | ΔBER (paired) |
+|---|---|---|---|---|
+| nominal (fd 200, sc 12) | 15 dB | 3.692e-02 | 3.020e-02 | +18.2 % ± 2.2 |
+| nominal (fd 200, sc 12) | 20 dB | 1.964e-02 | 1.588e-02 | +19.1 % ± 3.3 |
+| 2× Doppler (fd 400) | 15 dB | 6.864e-02 | 5.948e-02 | +13.3 % ± 1.2 |
+| 2× Doppler (fd 400) | 20 dB | 5.321e-02 | 4.646e-02 | +12.7 % ± 1.4 |
+| slow fade (fd 50) | 15 dB | 2.807e-02 | 2.461e-02 | +12.3 % ± 2.6 |
+| slow fade (fd 50) | 20 dB | 1.085e-02 | 1.051e-02 | +3.2 % ± 4.2 |
+| denser pilots (sc 6) | 15 dB | 3.584e-02 | 2.850e-02 | +20.5 % ± 2.4 |
+| denser pilots (sc 6) | 20 dB | 1.895e-02 | 1.470e-02 | +22.4 % ± 3.7 |
+
+Errors are 1 s.e. of the **paired** per-frame difference (both receivers see the
+same frames), which is the right estimator here and 3–5× tighter than treating
+the two runs as independent.
+
+**The gain never reverses.** It is smallest (+3.2 % ± 4.2, i.e. consistent with
+zero) when the channel is much slower than training, where simple interpolation
+is already near-optimal and the network has little to add; it is largest with
+denser pilots, which is the regime the estimator is best matched to. Under 2×
+Doppler the absolute BER doubles for *both* receivers, but the relative gain holds.
+
+We also tried to remove the slow-fade weakness by domain randomisation: retraining
+with Doppler drawn uniformly from {50, 100, 200, 400} Hz per frame. It was **worse
+at every one of the eight conditions** above, so it was discarded. The binding
+constraint is model capacity, not training diversity — a useful negative result,
+and the reason the shipped checkpoint is the specialised one.
+
+### Modulation generality: 16-QAM
+
+The checkpoint is trained on QPSK. The network estimates a *channel*, so it
+should not care what the data symbols are. `chip/model/qam.py` tests that claim
+directly: Gray-coded 16-QAM data, QPSK pilots (so the LS estimate and the network
+input are byte-identical to the QPSK run), and a max-log ML demapper with the
+estimated channel. A self-test confirms the generic ML rule reproduces the QPSK
+baseline's decisions exactly, so the comparison isolates the estimator.
+
+```
+./.venv/bin/python chip/model/qam.py --snrs 5 10 15 20 --frames 60
+```
+
+| SNR | LS+MMSE baseline | Neural receiver | ΔBER (paired) | Equivalent gain |
+|---|---|---|---|---|
+| 5 dB  | 2.742e-01 | 2.605e-01 | +5.0 % ± 0.5 | **+0.57 dB** |
+| 10 dB | 1.750e-01 | 1.634e-01 | +6.6 % ± 0.8 | **+0.63 dB** |
+| 15 dB | 1.018e-01 | 9.225e-02 | +9.4 % ± 1.3 | **+1.03 dB** |
+| 20 dB | 6.305e-02 | 5.682e-02 | +9.9 % ± 1.9 | **+1.08 dB** |
+
+The gain survives a 2-bit-per-symbol constellation and keeps the same shape —
+small at low SNR, growing past +1 dB where interpolation error dominates. The
+absolute BER is higher than QPSK because 16-QAM is 4× more sensitive to channel
+error, but the *relative* recovery of the estimator is intact. That is the
+strongest evidence that the model learned channel structure rather than a QPSK
+shortcut.
+
+### What the receiver actually is
+
+The network predicts a **correction to the LS channel estimate** and keeps the
+exact MMSE demapper. The output head is zero-initialised, so at step 0 it is
+bit-identical to the baseline and can only improve. Loss = bit cross-entropy
+(differentiable MMSE demapper) + 1.0 × relative channel MSE against the true
+channel, which is known in simulation.
+
+Hardware consequence: the demapper stays exact and cheap (a complex multiply and
+a reciprocal); the network replaces only the interpolator/denoiser. That is much
+smaller than an end-to-end LLR network, and it is what makes the block fit an
+inline per-slot budget.
+
+## 2. Compute budget (measured from the trained checkpoint)
+
+`chip/model/budget.py`:
+
+```
+model: width 32 depth 3 cin 8 -> 57,664 MAC/RE
+
+design point        273 PRB, 8 streams, 2000 slots/s
+RE per slot         366,912
+RE per second       734 M
+compute             42.3 TMAC/s  =  85 TOPS (FP8)
+
+8x8 tile            64 MAC/cycle @ 1.5 GHz = 96 GMAC/s
+tiles for real time 441
+one 8x8 tile/slot   220.4 ms  (budget 0.5 ms)
+```
+
+Two honest observations:
+
+1. The CNN proxy is **2.3× heavier** than the windowed-attention block in
+   `ARCHITECTURE.md` (57,664 vs 24,576 MAC/RE). Convolution with a 32×32 channel
+   mix is expensive; bounded attention with `d=32, W=8` is cheaper. The BER result
+   transfers; the area number must come from the attention implementation.
+2. One 8×8 tile is **~440× too slow** for a 0.5 ms slot. The 8×8 array is a
+   *functional* prototype that proves the datapath bit-exactly — it is not the
+   real-time machine. Real time needs ~441 of them, or a wider array: 32×32 tiles
+   cut the count 16×.
+
+The edge variant in the architecture (1 stream, `d=16`) is the practical
+bring-up target and is where the design should first be taped out.
+
+## 3. Bit-true FP8 (E4M3) — gate G3
+
+`chip/bittrue/fp8.py` — ONNX/OCP E4M3FN: 1 sign, 4 exponent (bias 7), 3 mantissa,
+finite range ±448, `0x7F/0xFF` = NaN, subnormals to 2⁻⁹.
+
+- Selftest: representable values survive exactly; saturation at ±448; round-to-
+  nearest verified; bit round-trip stable.
+- Quantisation uses a 128-entry magnitude ROM plus midpoints — no floating point
+  in the comparison loop, which is what the RTL needs.
+
+Impact of quantisation (`chip/bittrue/eval_fp8.py`, 40 frames):
+
+| SNR | baseline | FP32 | weights FP8 | weights+activations FP8 |
+|---|---|---|---|---|
+| 5 dB  | 1.7714e-01 | 1.5084e-01 | 1.5092e-01 | 1.5144e-01 |
+| 15 dB | 3.5030e-02 | 2.6028e-02 | 2.6193e-02 | 2.6193e-02 |
+| 20 dB | 1.7485e-02 | 1.2745e-02 | 1.2954e-02 | 1.2974e-02 |
+
+**Max penalty W8A8 vs FP32: +1.8 % BER** at the same SNR — inside the 0.2 dB
+gate. FP8 is free here, and it halves weight storage to **56.5 KiB** (from 226 KiB
+FP32). This is the single most useful hardware result in the project: the
+precision choice is validated, not assumed.
+
+## 4. RTL
+
+`chip/rtl/gemm_array.sv` — 8×8 parallel INT8 MAC array, INT32 accumulate,
+self-clearing accumulators, one K-step per cycle.
+
+```
+make -C chip/rtl sim
+checked 2000 trials (4096000 MACs), 0 mismatches
+```
+
+- 4,096,000 MAC operations, **bit-exact** against an independent int32 reference.
+- Full signed range (−128…127) exercised, so overflow/rounding paths are covered.
+
+### Gate G4 — co-simulation on the trained model
+
+`chip/bittrue/cosim.py` quantises the **trained conv1 weights** and the **actual
+golden feature planes** to INT8, tiles them exactly as the hardware would
+(8 output channels × 8 pixels, K split into 32-deep chunks), and writes
+`cosim_vectors.bin`. `chip/rtl/tb_cosim.cpp` replays it through Verilator:
+
+```
+make -C chip/rtl cosim
+replayed 3780 real-weight GEMM cases (7741440 MACs), 0 mismatches
+```
+
+So the array is bit-exact not just on random data but on in-distribution model
+data, with the real weight matrix. The same script measures what the integer
+datapath costs on that layer:
+
+| Datapath | conv1 output SNR |
+|---|---|
+| INT8, one global activation scale | 20.6 dB |
+| **FP8 E4M3 (the architecture's choice)** | **30.2 dB** |
+
+That 9.6 dB gap is the quantitative reason the design is FP8 rather than INT8:
+a single global scale wastes the INT8 range on a few activation outliers, while
+E4M3's exponent absorbs them. This is the kind of thing that is usually asserted
+in an architecture doc; here it is measured.
+
+### The FP8 multiplier itself
+
+`chip/rtl/fp8_mul.sv` — one E4M3 multiplier: decode, 4-bit significand multiply,
+single normalisation, round-to-nearest-even with guard/sticky, saturate at ±448,
+NaN propagation, signed zero. It is the datapath the architecture actually needs;
+the INT8 array above proves the accumulate path, this proves the precision path.
+
+```
+make -C chip/rtl sim-fp8mul
+checked 65536 E4M3 products, 0 mismatches
+```
+
+That is **exhaustive** — every one of the 256×256 input pairs, including NaN,
+both signed zeros, all subnormals, every tie and every saturation case — against
+the Python reference `fp8.py::mul_bits`.
+
+The exhaustive check immediately earned its keep: the first version shifted the
+128…225 product right by one bit and *discarded* the shifted-out bit. That is
+invisible in a random BER run (660 products in 65,536, all near ties) but wrong
+by one ULP on those 660. The fix carries the bit as sticky through rounding.
+This is a real hardware bug that a sampled test would likely have missed.
+
+`chip/rtl/requant.sv` — INT32→INT8 arithmetic shift, round-half-up, symmetric
+saturation with a `sat` flag.
+
+```
+make -C chip/rtl sim-requant
+checked 200000 values, 0 mismatches, 111773 saturating
+```
+
+The requant testbench caught a **real bug**: adding the rounding constant in
+32 bits wrapped values slightly above the positive maximum to a large negative
+number, so they saturated to −128 instead of +127. The fix is one bit of
+headroom (`IW+1`) before the add. This is exactly what a bit-exact testbench is
+for: 7 wrong outputs in 200,000 would have been invisible in a BER curve.
+
+## 5. Synthesis (Yosys, generic cells)
+
+`chip/synth/synth.sh`:
+
+```
+67,416 cells
+ 4,096 flip-flops   (2,048 accumulators + 2,048 output registers, 32 bit each)
+15,600 XOR / 7,300 XNOR / 20,547 NAND ...
+ 0 design problems
+```
+
+No sky130 liberty is installed on this Mac, so **area and Fmax are not measured**
+— that needs OpenLane (Docker) or the GPU host. The cell count is exact. A first-
+order sanity estimate: at ~2,000 gate-equivalents per mm² in a 5 nm node and
+~5 mW/MHz, 67k cells is on the order of 0.03 mm² for one tile, dominated by the
+4,096 accumulator flops. That is an estimate, not a measurement, and is labelled
+as such in `ARCHITECTURE.md`.
+
+## 6. What is proven vs. projected
+
+| Claim | Status |
+|---|---|
+| OFDM + LS/MMSE reproduce theory (Rayleigh 1/SNR slope) | **measured** |
+| Learned estimator beats LS+MMSE by 0.7–1.9 dB | **measured**, table §1 |
+| Learned estimator transfers to 16-QAM | **measured**, +0.6–1.1 dB (§1) |
+| E4M3 costs <0.2 dB | **measured**, +1.8 % BER (§3) |
+| FP8 beats global-scale INT8 by 9.6 dB on conv1 | **measured** (§4) |
+| MAC array is bit-exact on random INT8 | **measured**, 4.1M MACs (§4) |
+| MAC array is bit-exact on real trained weights | **measured**, 7.7M MACs (§4) |
+| FP8 multiplier is bit-exact, exhaustively | **measured**, 65,536/65,536 products (§4) |
+| Requant is bit-exact | **measured**, 200k values (§4) |
+| Design synthesises clean | **measured**, 67,416 cells (§5) |
+| sky130 area / Fmax / power | **projected** — no PDK here |
+| 85 TOPS at a 0.5 ms slot | **projected** — needs 441 tiles |
+| Fabricated silicon | **not attempted** — out of scope, see ROADMAP |
+
+## 7. Reproduce
+
+```bash
+./scripts/reproduce.sh
+```
+
+Runs the env check, the model invariants, the FP8 selftest, four Verilator
+testbenches (INT8 array, FP8 multiplier, requant, real-weight co-simulation), the
+BER sweep, robustness and synthesis, in that order.

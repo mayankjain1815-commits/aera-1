@@ -1,0 +1,20 @@
+# Default owners. Update the GitHub handle when the repo is pushed.
+# One owner per area — see docs/team.md §"Ownership map".
+
+*                                   @mayankjain1815-commits
+
+/chip/model/                        @mayankjain1815-commits
+/chip/ARCHITECTURE.md               @mayankjain1815-commits
+/chip/PAPER.md                      @mayankjain1815-commits
+/chip/RESULTS.md                    @mayankjain1815-commits
+
+/chip/rtl/                          @mayankjain1815-commits
+/chip/bittrue/                      @mayankjain1815-commits
+
+/chip/synth/                        @mayankjain1815-commits
+/scripts/                           @mayankjain1815-commits
+/.github/                           @mayankjain1815-commits
+
+/docs/                              @mayankjain1815-commits
+/PLAN.md                            @mayankjain1815-commits
+/STATUS.md                          @mayankjain1815-commits

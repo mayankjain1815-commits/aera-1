@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# upstream NVIDIA clones — each is its own git repo; sync with scripts/sync-repos.sh
+repos/
+
+# secrets — never commit
+.env
+*.key
+*.pem
+ngc_api_key
+
+# generated / large artefacts (regenerate with scripts/reproduce.sh)
+chip/rtl/obj_*/
+chip/rtl/obj_dir/
+chip/synth/netlist_*.v
+chip/synth/yosys_*.log
+chip/bittrue/cosim_vectors.bin
+chip/rtl/fp8_mul_vectors.bin
+chip/model/golden.npz
+# neurorx.pt is intentionally tracked: it is small (237 KB) and every number
+# in chip/RESULTS.md is measured from exactly this checkpoint.
