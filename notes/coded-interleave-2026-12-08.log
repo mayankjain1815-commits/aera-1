@@ -1,0 +1,16 @@
+coded selftest OK  (rate-1/2 K=7, noiseless round-trip exact; 0 bit errors at 14% weak-bit flips)
+rate-1/2 K=7 conv code, QPSK, 60 codewords/point, 4 slot(s)/codeword, independent slot fades (pilot_sc=12, pilot_syms=(2,))
+
+  SNR     BER ls     BER nn   BLER ls   BLER nn     ΔBER
+   6   1.363e-01  8.927e-02     0.983     0.967   +34.5%
+   8   6.436e-02  3.980e-02     0.950     0.883   +38.2%
+  10   2.802e-02  1.644e-02     0.850     0.717   +41.3%
+  12   1.417e-02  7.320e-03     0.617     0.550   +48.3%
+coded selftest OK  (rate-1/2 K=7, noiseless round-trip exact; 0 bit errors at 14% weak-bit flips)
+rate-1/2 K=7 conv code, QPSK, 60 codewords/point, 4 slot(s)/codeword, common channel (no diversity) (pilot_sc=12, pilot_syms=(2,))
+
+  SNR     BER ls     BER nn   BLER ls   BLER nn     ΔBER
+   6   1.691e-01  1.418e-01     0.983     0.967   +16.1%
+   8   1.223e-01  9.751e-02     0.883     0.917   +20.3%
+  10   8.445e-02  6.583e-02     0.850     0.867   +22.0%
+  12   5.657e-02  4.495e-02     0.850     0.800   +20.5%

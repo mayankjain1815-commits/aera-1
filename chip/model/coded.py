@@ -8,11 +8,14 @@ question that matters here is simpler and independent of the exact code:
 
 This uses a rate-1/2, K=7 convolutional code (g1=0o133, g2=0o171) with soft
 Viterbi decoding. It is *not* 5G LDPC; it is a well-understood code with a known
-AWGN curve, which is exactly what a coded-BER sanity check needs. The code maps
-one codeword onto one slot: 2 coded bits per data RE, 2/3 of the bits being
-parity.
+AWGN curve, which is exactly what a coded-BER sanity check needs. By default the
+code maps one codeword onto one slot (2 coded bits per data RE, 2/3 of the bits
+being parity). `--slots N` block-interleaves one codeword over N slots, with
+either independent fades per slot (ideal interleaving) or one common channel
+(`--common-channel`, no diversity).
 
     python3 coded.py --frames 100 --snrs 0 2 4 6
+    python3 coded.py --frames 60 --snrs 8 10 12 --slots 4
     python3 coded.py --selftest
 """
 import argparse
@@ -110,11 +113,12 @@ def make_bits_from_code(cfg, coded):
     return bits, dm
 
 
-def transmit(rng, cfg, bits, snr_db):
+def transmit(rng, cfg, bits, snr_db, h=None):
     x = M.qpsk_mod(bits)
     pm = M.make_pilot_mask(cfg)
     x[pm] = M.PILOT_VAL
-    h = M.gen_channel(rng, cfg)
+    if h is None:
+        h = M.gen_channel(rng, cfg)
     td = M.ofdm_modulate(x, cfg)
     y_td = M.apply_channel(td, h, cfg)
     sigma2 = 10 ** (-snr_db / 10)
@@ -122,10 +126,19 @@ def transmit(rng, cfg, bits, snr_db):
     return M.ofdm_demodulate(y_td + noise, cfg), sigma2
 
 
-def coded_eval(model, cfg, snr, frames, seed=4242):
+def coded_eval(model, cfg, snr, frames, seed=4242, slots=1, common_channel=False):
+    """One codeword spread over `slots` slots (block-interleaved).
+
+    slots=1 reproduces the single-slot numbers. With slots>1 the codeword is
+    block-interleaved so that consecutive coded bits land in different slots.
+    By default each slot gets an independent channel realisation (ideal
+    interleaving, an upper bound); common_channel=True reuses one realisation
+    for all slots (no fade diversity, the pessimistic case).
+    """
     rng = np.random.default_rng(seed)
-    n_data_bits = int((~M.make_pilot_mask(cfg)).sum()) * 2
-    n_coded = n_data_bits
+    dm = ~M.make_pilot_mask(cfg)
+    n_data_bits = int(dm.sum()) * 2
+    n_coded = n_data_bits * slots
     n_info = n_coded // 2 - TAIL
     b_err = [0, 0]
     b_tot = [0, 0]
@@ -133,12 +146,19 @@ def coded_eval(model, cfg, snr, frames, seed=4242):
     for _ in range(frames):
         info = rng.integers(0, 2, size=n_info, dtype=np.int8)
         coded = conv_encode(info)
-        bits, dm = make_bits_from_code(cfg, coded)
-        y, s2 = transmit(rng, cfg, bits, snr)
-        Hls = M.ls_channel_estimate(y, cfg)
-        Hn = qam.neural_channel(model, y, s2, cfg)
-        for j, H in enumerate((Hls, Hn)):
-            llr = M.mmse_llr(H, y, s2)[dm].reshape(-1)
+        h_common = M.gen_channel(rng, cfg) if common_channel else None
+        y_slots, s2_slots = [], []
+        for s in range(slots):
+            bits, _ = make_bits_from_code(cfg, coded[s::slots])
+            y, s2 = transmit(rng, cfg, bits, snr, h_common)
+            y_slots.append(y)
+            s2_slots.append(s2)
+        for j, use_ls in enumerate((True, False)):
+            llr = np.empty(n_coded, np.float64)
+            for s in range(slots):
+                y, s2 = y_slots[s], s2_slots[s]
+                H = M.ls_channel_estimate(y, cfg) if use_ls else qam.neural_channel(model, y, s2, cfg)
+                llr[s::slots] = M.mmse_llr(H, y, s2)[dm].reshape(-1)
             dec = viterbi(llr, n_info)
             e = int((dec != info).sum())
             b_err[j] += e
@@ -172,6 +192,10 @@ def main():
     ap.add_argument("--ckpt", default=os.path.join(HERE, "neurorx.pt"))
     ap.add_argument("--snrs", type=float, nargs="+", default=[0, 2, 4, 6])
     ap.add_argument("--frames", type=int, default=100)
+    ap.add_argument("--slots", type=int, default=1,
+                    help="slots per interleaved codeword (default 1)")
+    ap.add_argument("--common-channel", action="store_true",
+                    help="reuse one channel realisation across slots (no diversity)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
 
@@ -183,11 +207,14 @@ def main():
     cfg = dict(M.CFG)
     cfg.update({k: v for k, v in ckcfg.items() if k in cfg})
 
-    print(f"rate-1/2 K=7 conv code, QPSK, {a.frames} slots/point "
+    mode = "independent slot fades" if not a.common_channel else "common channel (no diversity)"
+    print(f"rate-1/2 K=7 conv code, QPSK, {a.frames} codewords/point, "
+          f"{a.slots} slot(s)/codeword, {mode} "
           f"(pilot_sc={cfg['pilot_sc']}, pilot_syms={cfg['pilot_syms']})\n")
     print(f"{'SNR':>5} {'BER ls':>10} {'BER nn':>10} {'BLER ls':>9} {'BLER nn':>9} {'ΔBER':>8}")
     for snr in a.snrs:
-        ber, bler = coded_eval(model, cfg, snr, a.frames)
+        ber, bler = coded_eval(model, cfg, snr, a.frames,
+                               slots=a.slots, common_channel=a.common_channel)
         d = (ber[0] - ber[1]) / ber[0] * 100 if ber[0] else 0.0
         print(f"{snr:4.0f}  {ber[0]:10.3e} {ber[1]:10.3e} "
               f"{bler[0]:9.3f} {bler[1]:9.3f} {d:+7.1f}%")

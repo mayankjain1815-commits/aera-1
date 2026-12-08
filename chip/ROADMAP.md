@@ -88,7 +88,8 @@ are fixed.
 ## Critical path and the one thing that can slip
 
 The RTL + verification is the long pole. The model is already working; synthesis
-is mostly waiting on tool runs. If anything has to give, cut **cross-slot LDPC**
+is mostly waiting on tool runs. If anything has to give, cut **LDPC** (the
+4-slot interleaved convolutional result already covers the interleaving question)
 and the **pipelined attention datapath**, and ship the **bit-exact GEMM + softmax
 tile** — the part that is unambiguously "a chip".
 

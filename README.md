@@ -106,7 +106,7 @@ make -C chip/rtl sim && make -C chip/rtl sim-requant
 |---|---|
 | Learned channel estimator vs LS+MMSE | **+0.7 to +1.9 dB** (up to 21 % lower BER) |
 | Modulation generality (same checkpoint) | 16-QAM **+0.6–1.1 dB**, 64-QAM **+0.4–0.8 dB**, 256-QAM **reverses** at 25–30 dB |
-| Coded BER (rate-1/2 K=7, soft Viterbi) | gain survives FEC: **+10 % → +30 %** over 0–12 dB |
+| Coded BER (rate-1/2 K=7, soft Viterbi) | gain survives FEC: **+10 % → +30 %** (1 slot); **+34 % → +48 %** with 4-slot interleaving |
 | Pilot corruption (security gate) | learned estimator degrades **less** than LS: +15–38 % under pilot noise/nulling |
 | FP8 E4M3 weights + activations | **+1.8 % BER** — inside the 0.2 dB budget |
 | MAC array RTL | 4.1M MACs, **0 mismatches** vs int32 reference |

@@ -55,9 +55,11 @@ $PY chip/model/qam.py --mod 64  --frames 60 --snrs 5 10 15 20
 $PY chip/model/qam.py --mod 256 --frames 60 --snrs 20 25 30
 
 echo
-echo "== 12/15  coded BER after FEC (100/150 slots per point) =="
+echo "== 12/15  coded BER after FEC (1-slot and 4-slot interleaved) =="
 $PY chip/model/coded.py --frames 100 --snrs 0 2 4 6
 $PY chip/model/coded.py --frames 150 --snrs 8 10 12
+$PY chip/model/coded.py --frames 60 --snrs 8 10 12 --slots 4
+$PY chip/model/coded.py --frames 60 --snrs 12 --slots 4 --common-channel
 
 echo
 echo "== 13/15  FP8 quantisation penalty + compute budget =="

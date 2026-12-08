@@ -322,8 +322,16 @@ AWGN curve and isolates the estimator's effect.
 The relative gain **grows** after decoding (+10 % at 0 dB to +30 % at 12 dB),
 because fewer unreliable bits reach the decoder. BLER improves in the same
 direction but only modestly: one codeword spans one slot, so a deep fade
-corrupts a burst the code cannot average out. Cross-slot interleaving or LDPC is
-needed for a block-level number, and is left out of this revision.
+corrupts a burst the code cannot average out.
+
+Interleaving one codeword over four slots (independent fades, an ideal
+interleaver) closes much of that gap. At 10 and 12 dB the paired BER gain rises
+to **+41 % and +48 %** and BLER improves 0.850→0.717 and 0.617→0.550; at 6–8 dB
+the raw BER is still above the code's waterfall and BLER stays near 0.9. With a
+single common channel instead of independent fades the coded BER floors at
+5.7e-2 rather than 1.4e-2 at 12 dB and BLER barely moves, so the larger gain is
+fade diversity doing its job, not a change in the estimator. Real slots at
+200 Hz Doppler are correlated, so the independent-fade result is an upper bound.
 
 ### 6.4 Throughput, not just latency
 
@@ -372,8 +380,9 @@ installed here. No 5 nm area is claimed.
   Adversarial sensitivity [R18] is probed only with random pilot noise and
   structured pilot nulling (§6.5), not with optimised worst-case examples.
 - **Coded numbers use a stand-in code.** The rate-1/2 K=7 convolutional code is
-  one codeword per slot with no cross-slot interleaving, so BLER is pessimistic;
-  the BER trend is the transferable result, not the absolute BLER.
+  not LDPC. Single-slot BLER is pessimistic; the 4-slot interleaved run assumes
+  independent per-slot fades (an ideal interleaver, hence an upper bound). The
+  BER trend is the transferable result, not the absolute BLER.
 - **Limited modulation coverage.** The gain transfers to 16-QAM (+0.6–1.1 dB)
   and, smaller, to 64-QAM (+0.4–0.8 dB) on the trained pilot pattern. On 256-QAM
   it reverses at 25–30 dB, and off the training pilot pattern it is worse for

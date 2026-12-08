@@ -75,7 +75,8 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
   20,016 windows / 1.28M outputs; **serialized tile** bit-exact on the same set,
   ≤1,066 cycles/window, synthesises to **15,068 cells / 2,020 flops**
 - ✅ **Coded BER after FEC** — estimator gain survives decoding and grows:
-  +10.1 % BER at 0 dB → +30.0 % at 12 dB (rate-1/2 K=7, soft Viterbi)
+  +10.1 % BER at 0 dB → +30.0 % at 12 dB (rate-1/2 K=7, soft Viterbi);
+  **+34→+48 %** with a 4-slot interleaver, BLER 0.85→0.72 at 10 dB
 - ✅ **Pilot-corruption sweep** — under pilot noise and band nulling the learned
   estimator degrades *less* than LS+MMSE (+15–38 % BER advantage, 15/20 dB);
   random/structured attacks only, not worst-case (`chip/model/perturb.py`)

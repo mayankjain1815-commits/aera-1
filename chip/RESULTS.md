@@ -199,6 +199,27 @@ code cannot average out. Closing that needs cross-slot interleaving or LDPC, and
 is out of scope for this revision. The honest claim is **estimator BER gain
 survives FEC; block-level gain is real but limited by the single-slot codeword.**
 
+**Cross-slot interleaving.** The single-slot codeword is the pessimistic case, so
+`coded.py --slots 4` block-interleaves one codeword over four slots (ideal
+independent fades per slot):
+
+| SNR | BER LS | BER NN | ΔBER | BLER LS → NN |
+|---|---|---|---|---|
+| 6 dB | 1.363e-01 | 8.927e-02 | +34.5 % | 0.983 → 0.967 |
+| 8 dB | 6.436e-02 | 3.980e-02 | +38.2 % | 0.950 → 0.883 |
+| 10 dB | 2.802e-02 | 1.644e-02 | +41.3 % | 0.850 → 0.717 |
+| 12 dB | 1.417e-02 | 7.320e-03 | +48.3 % | 0.617 → 0.550 |
+
+At 6–8 dB the raw BER (~10⁻¹) is still above the code's waterfall, so BLER sits
+near 0.9 whatever the estimator does. From 10 dB the code bites: the paired gain
+reaches **+41–48 %** and BLER improves 0.85→0.72. The counterfactual is
+informative — with a *single common channel* for all four slots (no fade
+diversity) the coded BER floors at 5.7e-2 instead of 1.4e-2 at 12 dB and BLER
+barely moves, while the neural gain stays ~+20 %. So the larger coded gain needs
+fade diversity; the estimator gain itself does not. Caveat: the per-slot fades
+here are independent, which is an ideal interleaver; real 200 Hz slots are
+correlated, so this is an upper bound. Log: `notes/coded-interleave-2026-12-08.log`.
+
 ### Pilot corruption (the security gate)
 
 Neural receivers are known to be adversarially sensitive, so `chip/model/perturb.py`
@@ -485,6 +506,7 @@ that would replace the projected power number.
 | Learned estimator on denser pilots, high-order QAM | **negative result** — −1.2 to −9.5 dB (§1) |
 | Estimator BER gain survives FEC | **measured**, +10→+30 % coded BER over 0–12 dB (§1) |
 | Coded BLER gain | **measured but limited** — single-slot codeword, 0.913→0.867 at 8 dB (§1) |
+| Cross-slot interleaved coded gain | **measured** — +34→+48 % BER, BLER 0.85→0.72 at 10 dB with ideal independent fades (§1) |
 | Neural estimator under pilot corruption | **measured** — degrades less than LS, +15–38 % (§1) |
 | Worst-case adversarial examples | **not attempted** — random/structured attacks only (§1) |
 | E4M3 costs <0.2 dB | **measured**, +1.8 % BER (§3) |
@@ -508,6 +530,9 @@ that would replace the projected power number.
 ./scripts/reproduce.sh
 ```
 
-Runs the env check, the model invariants, the FP8 selftest, four Verilator
-testbenches (INT8 array, FP8 multiplier, requant, real-weight co-simulation), the
-BER sweep, robustness and synthesis, in that order.
+Runs the env check, model invariants, checkpoint provenance, FP8/attention/coded
+selftests, six Verilator testbenches (INT8 array, FP8 multiplier, requant,
+parallel + serialized attention, real-weight co-simulation), the BER sweep,
+robustness, pilot-corruption sweep, QAM generality, coded BER, compute budget,
+generic synthesis, sky130 area and the golden-vector export, in that order.
+`./scripts/fast-check.sh` is the subset that runs before every commit.

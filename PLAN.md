@@ -69,6 +69,7 @@ Priority: **P0 = this month**, **P1 = this month if capacity**, **P2 = next**.
 | B1 | `git init` + first commit + `.gitignore` hardening | P0 | me ✅ | done | — |
 | B2 | 64-QAM and 256-QAM generality (`qam.py`) | P0 | me ✅ | done | G2 |
 | B3 | Coded-BER check (rate-1/2 K=7, soft Viterbi) | P0 | me ✅ | done | G2b |
+| B3b | Cross-slot interleaved coded BER (4 slots, ± fade diversity) | P1 | me ✅ | done | G2b |
 | B4 | Checkpoint provenance manifest (SHA-256 + config) | P0 | me ✅ | done | G3 |
 | B4b | Pilot-corruption / security sweep (`perturb.py`) | P1 | me ✅ | done | security |
 | B5 | Windowed-attention RTL + bit-exact co-sim | P0 | me ✅ | done | G4b |
