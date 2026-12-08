@@ -89,8 +89,13 @@ are fixed.
 
 The RTL + verification is the long pole. The model is already working; synthesis
 is mostly waiting on tool runs. If anything has to give, cut **cross-slot LDPC**
-and the **pipelined reciprocal-LUT attention**, and ship the **bit-exact
-GEMM + softmax** tile — the part that is unambiguously "a chip".
+and the **pipelined attention datapath**, and ship the **bit-exact GEMM + softmax
+tile** — the part that is unambiguously "a chip".
+
+The serialized attention tile is bit-exact but **98× short on throughput**
+(1 MAC/cycle); `RESULTS.md` §4 shows the d=32/4-head workload needs 1.50 TMAC/s
+and fits one 1,024-MAC array at ≥1.47 GHz. **Pipelining that datapath is the next
+RTL step**, ahead of any optional model work.
 
 ## Every day
 
@@ -106,4 +111,6 @@ make -C chip/rtl sim            # once RTL exists
 - **NGC account** — needed for the Aerial containers, not for this chip work.
   Still blocked on the `1ds25ee073@dsce.edu.in` sign-in.
 - **Cloud GPU** — needed to run cuPHY/AODT. The chip work runs on the M1 Pro.
-- **sky130 PDK / OpenLane** — needs Docker; run in CI or on the GPU host.
+- **OpenLane/OpenSTA** — needs Docker; run in CI or on the GPU host. The sky130
+  liberty is fetched locally by `chip/synth/sky130.sh`, so area is measured here;
+  only timing/power wait on OpenLane.

@@ -379,11 +379,33 @@ divides by zero.
 
 `attention_head.sv` computes all eight queries in parallel and exists for
 unambiguous verification. The **synthesizable microarchitecture** is
-`chip/rtl/attention_serial.sv`: one query at a time, one 8-lane dot product and
-one 8-lane weighted sum, with the same LUTs and rounding. It is bit-exact
-against the same 20,016 vectors (1.28M outputs, 0 mismatches) and completes one
-window in at most **1,066 cycles**. Yosys maps it to **15,068 cells / 2,020
-flops** (`make -C chip/rtl sim-attention-serial`).
+`chip/rtl/attention_serial.sv`: a single MAC, one query at a time, with the same
+LUTs and rounding. It is bit-exact against the same 20,016 vectors (1.28M
+outputs, 0 mismatches), performs exactly 1,024 MACs per window, and completes one
+window in at most **1,066 cycles** — i.e. ~1 MAC/cycle. Yosys maps it to **15,068
+cells / 2,020 flops** and sky130 measures **0.121 mm²**.
+
+### Throughput of the attention tile
+
+The 1,066-cycle figure is a *latency* result, not a *throughput* one, and the
+difference matters. The frozen design point needs one window per 8 REs per
+stream: 273 PRB × 12 / 8 = 410 windows per stream per symbol, × 8 streams and
+28,000 symbols/s → **91.7 M windows/s**.
+
+| Datapath | MACs/window | Windows/s | vs requirement |
+|---|---|---|---|
+| verified `attention_serial` (D=8, 1 head, 1 MAC/cycle @ 1 GHz) | 1,024 | 0.94 M | **98× short** |
+| architecture point (d=32, 4 heads) on a 1,024-MAC array @ 2 GHz | 16,384 | 125 M | **1.36× headroom** |
+
+So the serialized tile meets the 35.7 µs *latency* budget by 33× (1.07 µs/window
+at 1 GHz) while needing ~98 instances to meet throughput. It was deliberately
+built with one multiplier: it is the bit-exact correctness vehicle, not the
+throughput design. The architecture's d=32, 4-head attention is 16,384
+MAC/window, i.e. **1.50 TMAC/s** at the required window rate — 73 % of one
+1,024-MAC array at 2 GHz, which closes at ≥1.47 GHz. Those figures are
+arithmetic from the measured cycle count and the frozen parameters, not a
+measured pipelined design. The pipeline is the next RTL step and is listed as
+such in `ROADMAP.md`.
 
 
 

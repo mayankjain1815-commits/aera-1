@@ -233,10 +233,11 @@ is never zero. The reciprocal LUT is checked against integer division for every
 reachable denominator in the reference self-test.
 
 The fully parallel head is a verification reference. The synthesizable
-microarchitecture, `attention_serial.sv`, processes one query at a time through
-one 8-lane dot product and one 8-lane weighted sum. It is bit-exact on the same
+microarchitecture, `attention_serial.sv`, processes one query at a time with a
+single MAC (1,024 MACs per window, ~1 MAC/cycle). It is bit-exact on the same
 20,016 windows, takes at most 1,066 cycles per window, and synthesises to
-**15,068 cells / 2,020 flops**.
+**15,068 cells / 2,020 flops**. It is a correctness vehicle, not the throughput
+design; §6.4 quantifies the gap.
 
 ## 6. Results
 
@@ -323,6 +324,20 @@ because fewer unreliable bits reach the decoder. BLER improves in the same
 direction but only modestly: one codeword spans one slot, so a deep fade
 corrupts a burst the code cannot average out. Cross-slot interleaving or LDPC is
 needed for a block-level number, and is left out of this revision.
+
+### 6.4 Throughput, not just latency
+
+A cycle count is only half a hardware result. At the frozen design point the
+receiver needs **91.7 M attention windows/s** (410 windows per stream-symbol × 8
+streams × 28,000 symbols/s). The verified tile does 1,024 MACs per window with a
+single multiplier: at 1 GHz that is 0.94 M windows/s, **98× short of throughput**,
+even though one window takes 1.07 µs and so meets the 35.7 µs symbol budget by
+33×. It is a bit-exact correctness vehicle.
+
+The architecture's d=32, 4-head attention is 16,384 MAC/window, **1.50 TMAC/s**
+at the required window rate — 73 % of one 1,024-MAC array at 2 GHz, closing at
+≥1.47 GHz. That is arithmetic from the measured cycle count and the frozen
+parameters, not a measured pipeline; the pipelined datapath is the next RTL step.
 
 Synthesis (Yosys, generic cells): **67,416 cells** for the MAC array and
 **15,068 cells** for the serialized attention tile, with 4,097 + 2,020 flops and

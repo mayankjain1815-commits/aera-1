@@ -7,9 +7,9 @@
 //   out = symmetric round(sum p*V / 256), saturated int8
 //
 // attention_head.sv is the fully parallel reference (all 8 queries at once).
-// This module is the synthesizable microarchitecture: one 8-lane dot product,
-// one 8-lane weighted sum, and one MAC per lane, reused across queries. It is
-// the block the area budget in ARCHITECTURE.md assumes.
+// This module is the synthesizable microarchitecture: one MAC, reused across
+// every query, key and output element. It is a correctness vehicle, not the
+// throughput design.
 //
 // Ports are flat (Yosys does not accept unpacked-array ports); element (i,j)
 // occupies bits [(i*D+j)*8 +: 8].

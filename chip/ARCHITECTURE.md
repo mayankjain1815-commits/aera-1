@@ -137,11 +137,11 @@ head (W=8, D=8) end-to-end in integers — `Q·Kᵀ`, 1/√8 scaling, max subtra
 a 256-entry exp LUT, a 1793-entry reciprocal LUT (exact `floor(65536/Σe)`), the
 weighted sum and a symmetric round to INT8. It is bit-exact against
 `chip/bittrue/attention.py` on 20,016 windows / 1.28M outputs. The synthesizable
-form is `chip/rtl/attention_serial.sv`: one query at a time, one 8-lane dot
-product and one 8-lane weighted sum, bit-exact on the same set, ≤1,066
-cycles/window, **15,068 cells / 2,020 flops**. Mapped to sky130 HD it is
-**0.121 mm²** (60 % sequential) — measured, not estimated. The area budget above
-assumes this serialized schedule.
+form is `chip/rtl/attention_serial.sv`: a single MAC reused across queries, with
+the same LUTs and rounding, bit-exact on the same set, ≤1,066 cycles (1,024 MACs)
+per window. Mapped to sky130 HD it is **0.121 mm²** (60 % sequential), measured.
+It is a correctness vehicle; `RESULTS.md` §4 derives the throughput a pipelined
+array would need.
 
 **Sharing:** weights are shared across all 8 streams and all subcarriers. Only
 activations scale.
