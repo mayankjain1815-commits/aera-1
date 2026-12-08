@@ -139,8 +139,9 @@ weighted sum and a symmetric round to INT8. It is bit-exact against
 `chip/bittrue/attention.py` on 20,016 windows / 1.28M outputs. The synthesizable
 form is `chip/rtl/attention_serial.sv`: one query at a time, one 8-lane dot
 product and one 8-lane weighted sum, bit-exact on the same set, ≤1,066
-cycles/window, **15,068 cells / 2,020 flops**. The area budget above assumes
-this serialized schedule.
+cycles/window, **15,068 cells / 2,020 flops**. Mapped to sky130 HD it is
+**0.121 mm²** (60 % sequential) — measured, not estimated. The area budget above
+assumes this serialized schedule.
 
 **Sharing:** weights are shared across all 8 streams and all subcarriers. Only
 activations scale.
@@ -236,9 +237,11 @@ degradation, because neural receivers are adversarially sensitive.
 | Synthesis (FPGA) | Yosys + nextpnr (ECP5/Gowin) or vendor | bitstream, Fmax |
 | Shuttle (optional) | TinyTapeout-class | GDS for a proof macro |
 
-Local toolchain: `verilator`, `yosys`, `iverilog` (installing now). OpenLane needs
-Docker, which this Mac does not have — the sky130 flow will run in a cloud/CI
-container or on the GPU host later.
+Local toolchain: `verilator`, `yosys` (with `stat -liberty` + `abc -liberty`),
+`iverilog`. `chip/synth/sky130.sh` fetches the sky130 HD liberty, pins its SHA-256
+and measures **area in µm²** locally: 0.500 mm² for the MAC array and 0.121 mm²
+for the attention tile. Timing and power still need OpenLane/OpenSTA, which need
+Docker (absent on this Mac) — that runs in CI or on the GPU host later.
 
 **Tiny tile (what actually fits a shuttle):** 1 stream, 64 subcarriers, d=16,
 W=4, 16×16 INT8 systolic array, ~0.4 mm² in sky130. It proves the datapath, not

@@ -1,0 +1,201 @@
+== 1/14  environment ==
+=== Host ===
+  OS:   macOS 27.2.1
+  Arch: arm64
+  Root: /Users/mayankjain/nvidia-6g
+=== Toolchain ===
+  [32m✓[0m git  git version 2.55.0
+  [32m✓[0m git-lfs  git-lfs/3.8.1 (GitHub; darwin arm64; go 1.27.3)
+  [32m✓[0m gh  gh version 2.100.0 (2026-09-03)
+  [32m✓[0m python3  Python 3.13.7
+  [32m✓[0m brew  Homebrew 7.0.19
+  [32m✓[0m curl  curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+=== NVIDIA runtime (expected missing on macOS) ===
+  [33m![0m nvidia-smi missing (CUDA needs a Linux NVIDIA host)
+  [33m![0m nvcc missing
+  [33m![0m docker missing (needed on the GPU host)
+  [33m![0m ngc CLI missing (see docs/ngc-onboarding.md)
+=== Python environment ===
+  [32m✓[0m venv: Python 3.13.7
+  [32m✓[0m aodt_client 1.6.0
+=== Repos ===
+  [32m✓[0m aerial-cuda-accelerated-ran — clean, lfs=47 submodules=0
+  [32m✓[0m aerial-framework — clean, lfs=38 submodules=0
+  [32m✓[0m aerial-isac-sdk — clean, lfs=0 submodules=0
+  [32m✓[0m aerial-omniverse-digital-twin — clean, lfs=5 submodules=0
+  [32m✓[0m aerial-sample-apps — clean, lfs=0 submodules=6
+=== NGC state ===
+  [33m![0m not configured yet
+
+== 2/14  model invariants + checkpoint provenance + E4M3 self-test ==
+ok  test_fp8_properties
+ok  test_mmse_closed_form
+ok  test_noiseless_roundtrip
+QAM selftest OK  (16/64/256 unit power, Gray round-trip, 3-D batching, QPSK ML == baseline)
+
+ok  test_qam_gray_and_ml
+    perfect-CSI BER@20dB = 4.973e-03  (theory 1/(2*gamma) = 5.0e-3)
+ok  test_rayleigh_slope
+ok  test_residual_identity
+
+6 invariant tests passed
+OK: neurorx.pt sha256=a5cf1e5b3732bec6… params=57890 width=32 depth=3
+E4M3 selftest OK  max finite 448.0  mean |err| 0.05363  p99 0.24141
+
+== 3/14  RTL bit-exact simulation (random INT8) ==
+./obj_gemm/Vgemm_array 2000
+checked 2000 trials (4096000 MACs), 0 mismatches
+
+== 4/14  FP8 E4M3 multiplier, exhaustive (all 65,536 pairs) ==
+./obj_fp8mul/Vfp8_mul fp8_mul_vectors.bin
+checked 65536 E4M3 products, 0 mismatches
+
+== 5/14  RTL bit-exact simulation (requant) ==
+./obj_requant/Vrequant 200000
+checked 200000 values, 0 mismatches, 111773 saturating
+
+== 6/14  windowed-attention head, fully parallel, bit-exact ==
+./obj_attention/Vattention_head attention_vectors.bin
+checked 20016 attention windows (1281024 outputs), 0 mismatches
+
+== 7/14  windowed-attention tile, serialized, bit-exact ==
+./obj_attention_serial/Vattention_serial attention_vectors.bin
+checked 20016 serialized windows (1281024 outputs), 0 mismatches, max 1066 cycles
+
+== 8/14  RTL co-simulation on real trained weights ==
+cd ../bittrue && /Users/mayankjain/nvidia-6g/.venv/bin/python cosim.py
+golden features (8, 14, 180)  (snr 0.032 noise var)
+conv1 weights (32, 8, 3, 3)
+conv1 output RMS 0.5903  INT8 error RMS 0.0552  SNR 20.6 dB
+same layer at FP8 (E4M3): SNR 30.2 dB (global-scale INT8 was 20.6 dB)
+wrote 3780 GEMM cases (3 K-chunks x 4 oc-groups x 315 pixel-groups) -> /Users/mayankjain/nvidia-6g/chip/bittrue/cosim_vectors.bin
+  7,741,440 MACs, 241920 accumulators
+  activation scale 2.130e-01, weight scale range [1.070e-03, 2.842e-03]
+./obj_cosim/Vgemm_array ../bittrue/cosim_vectors.bin
+replayed 3780 real-weight GEMM cases (7741440 MACs), 0 mismatches
+
+== 9/14  neural receiver BER (sparse pilots, 150 frames) ==
+SNR   0.0 dB  baseline 3.0113e-01±6.2e-03  neural 2.7434e-01±6.5e-03  gain +0.73 dB
+SNR   5.0 dB  baseline 1.5905e-01±6.2e-03  neural 1.3994e-01±6.0e-03  gain +0.97 dB
+SNR  10.0 dB  baseline 8.2455e-02±4.7e-03  neural 6.9576e-02±4.1e-03  gain +1.10 dB
+SNR  15.0 dB  baseline 3.8182e-02±2.8e-03  neural 3.0607e-02±2.4e-03  gain +1.71 dB
+SNR  20.0 dB  baseline 1.9980e-02±1.9e-03  neural 1.5691e-02±1.6e-03  gain +1.87 dB
+
+== 10/14  channel-mismatch robustness (120 frames) ==
+checkpoint neurorx.pt  (120 frames/point, ± is 1 s.e.)
+
+condition                    SNR   baseline     neural     ΔBER      ±
+nominal (fd 200, sc 12)      15  3.692e-02 3.020e-02  +18.2% ± 2.2
+nominal (fd 200, sc 12)      20  1.964e-02 1.588e-02  +19.1% ± 3.3
+
+2x Doppler (fd 400)          15  6.864e-02 5.948e-02  +13.3% ± 1.2
+2x Doppler (fd 400)          20  5.321e-02 4.646e-02  +12.7% ± 1.4
+
+slow fade (fd 50)            15  2.807e-02 2.461e-02  +12.3% ± 2.6
+slow fade (fd 50)            20  1.085e-02 1.051e-02   +3.2% ± 4.2
+
+denser pilots (sc 6)         15  3.584e-02 2.850e-02  +20.5% ± 2.4
+denser pilots (sc 6)         20  1.895e-02 1.470e-02  +22.4% ± 3.7
+
+
+== 11/14  modulation generality: 16/64/256-QAM (60 frames) ==
+QAM selftest OK  (16/64/256 unit power, Gray round-trip, 3-D batching, QPSK ML == baseline)
+
+16-QAM data, QPSK pilots, checkpoint neurorx.pt  (pilot_sc=12, pilot_syms=(2,))  (60 frames/point, ± is 1 s.e. paired)
+
+  SNR   baseline     neural     ΔBER      ±
+   5   2.742e-01  2.605e-01    +5.0%   0.5
+  10   1.750e-01  1.634e-01    +6.6%   0.8
+  15   1.018e-01  9.225e-02    +9.4%   1.3
+  20   6.305e-02  5.682e-02    +9.9%   1.9
+
+equivalent gain:
+     5 dB  +0.57 dB
+    10 dB  +0.63 dB
+    15 dB  +1.03 dB
+    20 dB  +1.08 dB
+QAM selftest OK  (16/64/256 unit power, Gray round-trip, 3-D batching, QPSK ML == baseline)
+
+64-QAM data, QPSK pilots, checkpoint neurorx.pt  (pilot_sc=12, pilot_syms=(2,))  (60 frames/point, ± is 1 s.e. paired)
+
+  SNR   baseline     neural     ΔBER      ±
+   5   3.538e-01  3.454e-01    +2.4%   0.3
+  10   2.699e-01  2.625e-01    +2.8%   0.6
+  15   1.904e-01  1.822e-01    +4.3%   0.9
+  20   1.324e-01  1.250e-01    +5.6%   1.3
+
+equivalent gain:
+     5 dB  +0.45 dB
+    10 dB  +0.40 dB
+    15 dB  +0.61 dB
+    20 dB  +0.80 dB
+QAM selftest OK  (16/64/256 unit power, Gray round-trip, 3-D batching, QPSK ML == baseline)
+
+256-QAM data, QPSK pilots, checkpoint neurorx.pt  (pilot_sc=12, pilot_syms=(2,))  (60 frames/point, ± is 1 s.e. paired)
+
+  SNR   baseline     neural     ΔBER      ±
+  20   2.008e-01  1.950e-01    +2.9%   0.9
+  25   1.640e-01  1.700e-01    -3.6%   1.2
+  30   1.447e-01  1.704e-01   -17.8%   1.6
+
+equivalent gain:
+    20 dB  +0.72 dB
+    25 dB  -0.88 dB
+    30 dB  -5.94 dB
+
+== 12/14  coded BER after FEC (100/150 slots per point) ==
+coded selftest OK  (rate-1/2 K=7, noiseless round-trip exact; 0 bit errors at 14% weak-bit flips)
+rate-1/2 K=7 conv code, QPSK, 100 slots/point (pilot_sc=12, pilot_syms=(2,))
+
+  SNR     BER ls     BER nn   BLER ls   BLER nn     ΔBER
+   0   3.696e-01  3.324e-01     1.000     1.000   +10.1%
+   2   2.840e-01  2.481e-01     1.000     1.000   +12.7%
+   4   2.044e-01  1.708e-01     1.000     1.000   +16.5%
+   6   1.333e-01  1.040e-01     0.980     0.980   +22.0%
+coded selftest OK  (rate-1/2 K=7, noiseless round-trip exact; 0 bit errors at 14% weak-bit flips)
+rate-1/2 K=7 conv code, QPSK, 150 slots/point (pilot_sc=12, pilot_syms=(2,))
+
+  SNR     BER ls     BER nn   BLER ls   BLER nn     ΔBER
+   8   8.529e-02  6.361e-02     0.913     0.867   +25.4%
+  10   5.270e-02  3.884e-02     0.867     0.807   +26.3%
+  12   3.225e-02  2.257e-02     0.773     0.720   +30.0%
+
+== 13/14  FP8 quantisation penalty + compute budget ==
+params 57890   FP32 226.1 KiB   FP8 56.5 KiB
+
+   SNR   baseline       fp32         w8       w8a8
+   5.0 1.7714e-01 1.5084e-01 1.5092e-01 1.5144e-01
+  15.0 3.5030e-02 2.6028e-02 2.6193e-02 2.6193e-02
+  20.0 1.7485e-02 1.2745e-02 1.2954e-02 1.2974e-02
+
+max FP8 BER penalty (W8A8 vs FP32): +1.8%  (gate G3: < 0.2 dB equivalent)
+model: width 32 depth 3 cin 8 -> 57,664 MAC/RE
+
+design point        273 PRB, 8 streams, 2000 slots/s
+RE per slot         366,912
+RE per second       734 M
+MAC per RE          57,664
+compute             42.3 TMAC/s  =  85 TOPS (FP8)
+
+8x8 tile          64 MAC/cycle @ 1.5 GHz = 96 GMAC/s
+tiles for real time 441
+one 8x8 tile/slot   220.4 ms  (budget 0.5 ms)
+
+one-tile bring-up:  901 cycles/RE, 1,664.8 k RE/s
+
+== 14/14  synthesis + golden vectors ==
+=== gemm_array synthesis ===
+    67416 cells
+  flops: 4097
+netlist: /Users/mayankjain/nvidia-6g/chip/synth/netlist_gemm_array.v
+log:     /Users/mayankjain/nvidia-6g/chip/synth/yosys_gemm_array.log
+
+=== attention_serial synthesis ===
+    15068 cells
+  flops: 2020
+netlist: /Users/mayankjain/nvidia-6g/chip/synth/netlist_attention_serial.v
+log:     /Users/mayankjain/nvidia-6g/chip/synth/yosys_attention_serial.log
+
+wrote chip/model/golden.npz  features (8, 14, 180)  llr (2, 14, 180)  snr 15.0 dB
+
+done.

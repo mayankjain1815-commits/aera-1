@@ -1,0 +1,7 @@
+=== gemm_array (sky130 HD) ===
+  standard cells: 55086 (52 types)
+   Chip area for module '\gemm_array': 500251.030400
+     of which used for sequential elements: 112773.158400 (22.54%)
+netlist: /Users/mayankjain/nvidia-6g/chip/synth/netlist_gemm_array_sky130.v
+log:     /Users/mayankjain/nvidia-6g/chip/synth/yosys_sky130_gemm_array.log
+

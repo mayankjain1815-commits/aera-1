@@ -43,8 +43,9 @@ Contributions, all reproducible on a laptop:
    at 273 PRB, 8 streams, 2,000 slots/s.
 
 We are explicit about what is *not* shown: no fabricated silicon, no measured
-area/power (no PDK on the development machine), QPSK only, and a CNN proxy in
-place of the final attention block.
+Fmax or power (no OpenSTA/OpenLane on the development machine), QPSK link-level
+data with the higher-order extensions of §6.2, and a CNN proxy in place of the
+final attention block. sky130 *area* is measured; timing is not.
 
 ---
 
@@ -325,9 +326,10 @@ needed for a block-level number, and is left out of this revision.
 
 Synthesis (Yosys, generic cells): **67,416 cells** for the MAC array and
 **15,068 cells** for the serialized attention tile, with 4,097 + 2,020 flops and
-0 problems. Area and Fmax are not measured — no sky130 liberty on this machine —
-so the 5 nm figures in `ARCHITECTURE.md` remain estimates and are labelled as
-such.
+0 problems. Mapped onto sky130 HD the same two blocks measure **500,251 µm² +
+121,121 µm² = 0.621 mm²**, 27.9 % of it sequential. That area is measured with
+`stat -liberty`; Fmax and power are not, because no OpenSTA/OpenLane flow is
+installed here. No 5 nm area is claimed.
 
 ## 7. Threats to validity
 
@@ -343,7 +345,8 @@ such.
 - **CNN proxy.** The deployed block is windowed attention (`d=32, W=8`), which is
   cheaper (24,576 vs 57,664 MAC/RE) and has a larger receptive field. The BER
   result transfers; the area number does not.
-- **No PDK.** Cell counts are exact; area, Fmax and power are not.
+- **No timing/power.** sky130 area is measured; Fmax and power are not, because
+  no OpenSTA/OpenLane flow is installed. Cell counts are exact.
 - **Small model, short training.** 3,000 steps on a laptop. The trend was still
   improving; a longer schedule or a larger width would likely widen the gap.
 

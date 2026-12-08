@@ -387,7 +387,9 @@ flops** (`make -C chip/rtl sim-attention-serial`).
 
 
 
-## 5. Synthesis (Yosys, generic cells)
+## 5. Synthesis
+
+### 5.1 Generic Yosys cells
 
 `chip/synth/synth.sh` synthesises both the MAC array and the serialized
 attention tile:
@@ -401,12 +403,28 @@ The MAC-array flops break down as 2,048 accumulator bits + 2,048 output-register
 bits + one reset flop. The attention tile's 2,020 flops are the Q/K/V row
 registers, the score/exp/weight registers and the FSM.
 
-No sky130 liberty is installed on this Mac, so **area and Fmax are not measured**
-— that needs OpenLane (Docker) or the GPU host. The cell counts are exact. A
-first-order sanity estimate: at ~2,000 gate-equivalents per mm² in a 5 nm node
-and ~5 mW/MHz, the two blocks are on the order of 0.03–0.04 mm², dominated by the
-MAC array's 4,096 accumulator flops. That is an estimate, not a measurement, and
-is labelled as such in `ARCHITECTURE.md`.
+### 5.2 Real sky130 HD area
+
+`chip/synth/sky130.sh` maps the same RTL onto the sky130 HD standard cell library
+and measures area with Yosys `stat -liberty` (tt, 25 °C, 1.80 V). The liberty file
+is fetched once and pinned by SHA-256.
+
+| Block | Cells | Area (µm²) | mm² | Sequential | Cycles |
+|---|---|---|---|---|---|
+| `gemm_array` (8×8×32 INT8) | 55,086 | 500,251.03 | 0.500 | 112,773 (22.5 %) | 1 |
+| `attention_serial` (W=8, D=8) | 11,552 | 121,121.16 | 0.121 | 60,639 (50.1 %) | ≤1,066/window |
+| **total** | **66,638** | **621,372.19** | **0.621** | 173,412 (27.9 %) | |
+
+So the two verified blocks are **0.62 mm² of sky130**, 28 % of it sequential. That
+is a measurement, not an estimate. The earlier "~0.03 mm² in 5 nm" figure was a
+first-order guess and is retired: a 130 nm number is what the tools here can
+actually produce, and it is large because 4,096 accumulator flops dominate and
+sky130 cells are ~30–50× the area of a 5 nm cell. A 5 nm area is not claimed.
+
+`sta`/Fmax and power are still **not measured**. Yosys' `sta` pass rejects cell
+instances on this flow and neither OpenSTA nor OpenROAD is installed. The
+remaining route is OpenLane in Docker or on the GPU host, which is the same job
+that would replace the projected power number.
 
 ## 6. What is proven vs. projected
 
@@ -429,8 +447,9 @@ is labelled as such in `ARCHITECTURE.md`.
 | Windowed-attention head is bit-exact | **measured**, 20,016 windows / 1.28M outputs (§4) |
 | Serialized attention tile is bit-exact | **measured**, same 20,016 windows, ≤1,066 cycles/window (§4) |
 | Checkpoint provenance is pinned | **measured**, SHA-256 manifest (`neurorx.manifest.json`) |
-| Design synthesises clean | **measured**, 67,416 cells (MAC array) + 15,068 cells (attention tile) (§5) |
-| sky130 area / Fmax / power | **projected** — no PDK here |
+| Design synthesises clean | **measured**, 67,416 + 15,068 generic cells (§5) |
+| sky130 HD area | **measured**, 0.621 mm² for both blocks (§5.2) |
+| Fmax / power | **projected** — no OpenSTA/OpenLane here |
 | 85 TOPS at a 0.5 ms slot | **projected** — needs 441 tiles |
 | Fabricated silicon | **not attempted** — out of scope, see ROADMAP |
 

@@ -69,7 +69,8 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
 - ✅ 64-QAM: **+0.4–0.8 dB** on the trained pilot pattern (same checkpoint)
 - ⚠️ 256-QAM: **negative result** — +0.72 dB at 20 dB, then −0.88 / −5.94 dB at
   25/30 dB; denser pilots make high-order QAM worse. See `chip/RESULTS.md` §1.
-- ✅ `chip/RESULTS.md` + `chip/PAPER.md` + `scripts/reproduce.sh` (13 stages)
+- ✅ `chip/RESULTS.md` + `chip/PAPER.md` + `scripts/reproduce.sh` (15 stages,
+  includes sky130 area)
 - ✅ **Windowed-attention head RTL** — fully parallel reference bit-exact on
   20,016 windows / 1.28M outputs; **serialized tile** bit-exact on the same set,
   ≤1,066 cycles/window, synthesises to **15,068 cells / 2,020 flops**
@@ -77,7 +78,9 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
   +10.1 % BER at 0 dB → +30.0 % at 12 dB (rate-1/2 K=7, soft Viterbi)
 - ✅ **Checkpoint provenance** — SHA-256 manifest pins `neurorx.pt`; `--check`
   fails on drift (`chip/model/neurorx.manifest.json`)
-- ⬜ sky130 area/Fmax (needs Docker/OpenLane — no Docker on this Mac)
+- ⬜ sky130 Fmax/power (needs OpenLane — no Docker on this Mac)
+- ✅ sky130 **area** measured: 0.500 mm² MAC array + 0.121 mm² attention tile
+  (`chip/synth/sky130.sh`)
 
 ## 7. Team & process
 - ✅ Roles, ownership and operating rules written (`docs/team.md`)
@@ -98,9 +101,14 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
    account.
 
 ## Not blocked (runs on this Mac)
-- Windowed-attention pipeline / reciprocal-LUT variant, lint, generic Yosys
+- sky130 **area** (`chip/synth/sky130.sh`), lint, generic Yosys, Verilator
 - Results/paper updates, repo + CI
 - Cross-slot interleaved LDPC (bigger effort, optional before team is in)
+
+## Blocked on a cloud/GPU machine
+- sky130 **Fmax and power**: `sta` is not usable with this Yosys flow and no
+  OpenSTA/OpenLane is installed here. One OpenLane run in Docker replaces both
+  projections with measurements.
 
 ## Current plan
 See `PLAN.md` for the 7–31 Dec timeline, prioritized backlog and the next 48

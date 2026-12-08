@@ -20,7 +20,7 @@ entitlement) is already active, so it is no longer on the critical path.
 | Program | NVIDIA AI Aerial **Active** (Evaluation, term 2031-12-04). Local repos cloned, venv ready. |
 | NGC org | Console accessible; profile/teams/service keys still to be configured. |
 | Chip | Gates **G1–G4 met**: model beats LS+MMSE, FP8 penalty measured, INT8/FP8 RTL bit-exact, real-weight co-sim clean. |
-| Chip gaps | sky130 area/Fmax/power. |
+| Chip gaps | Fmax/power (sky130 area is measured: 0.621 mm²). |
 | Team | 1 person (you). Roles defined in `docs/team.md`; first hire = RTL/verification. |
 
 ---

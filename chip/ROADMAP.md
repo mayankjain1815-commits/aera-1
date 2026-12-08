@@ -61,10 +61,11 @@ are fixed.
 
 ## Week 3 — 20–26 Dec: synthesis and budget closure
 
-- [ ] Yosys synthesis to sky130 liberty (OpenLane container) — area, critical
-      path, Fmax.
-- [x] If no Docker: Yosys generic + `stat` for cell/flop counts (done: 67,416 +
-      15,068 cells), and an FPGA flow (nextpnr ECP5) for a real Fmax number.
+- [x] Sky130 area measured without Docker: `chip/synth/sky130.sh` maps with
+      `abc -liberty` and reports `stat -liberty` area (0.621 mm² total).
+- [ ] Sky130 **timing** (OpenLane/OpenSTA container) — critical path, Fmax.
+- [x] If no Docker: Yosys generic cells + `stat -liberty` sky130 area. nextpnr is
+      not packaged for this Mac, so an FPGA Fmax is still open.
 - [ ] Power estimate from switching activity (Yosys `power` or hand calc
       `α·C·V²·f` with the synthesized netlist).
 - [ ] Close the loop: does the measured TOPS/area/power match `ARCHITECTURE.md`

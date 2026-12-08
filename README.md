@@ -55,7 +55,7 @@ nvidia-6g/
 │   ├── model/                 # PyTorch link-level model, receiver, budget.py
 │   ├── bittrue/               # E4M3 FP8 emulation, FP8 eval, RTL co-sim
 │   ├── rtl/                   # SystemVerilog MAC array, FP8 mul, requant, attention, testbenches
-│   └── synth/                 # Yosys synthesis, netlist, cell counts
+│   └── synth/                 # Yosys generic cells + sky130 area (synth.sh, sky130.sh)
 ├── repos/
 │   ├── aerial-cuda-accelerated-ran/   # cuPHY, cuMAC, pyAerial  (SDK 26-2-cubb)
 │   ├── aerial-framework/              # Python→GPU pipeline toolchain (0.1.0)
@@ -113,7 +113,8 @@ make -C chip/rtl sim && make -C chip/rtl sim-requant
 | Windowed-attention RTL | parallel reference **0 mismatches** (1.28M outputs); serialized tile **15,068 cells**, 0 mismatches |
 | Checkpoint provenance | SHA-256 manifest (`neurorx.manifest.json`), drift-checked in CI |
 | Compute at 273 PRB / 8 streams | 57,664 MAC/RE → 42.3 TMAC/s ≈ **85 TOPS** |
-| Synthesis (Yosys, generic) | **67,416 cells**, 4,096 flops, 0 problems |
+| Synthesis (Yosys, generic) | **67,416 + 15,068 cells**, 4,097 + 2,020 flops, 0 problems |
+| sky130 HD area | **0.621 mm²** measured (`chip/synth/sky130.sh`), 27.9 % sequential |
 
 Full detail, including what is *projected* rather than measured, is in
 **`chip/RESULTS.md`**.
@@ -142,7 +143,10 @@ cd ~/nvidia-6g
 # 4. Full evidence run (BER sweeps, synthesis) — ~minutes
 ./scripts/reproduce.sh
 
-# 5. Read the onboarding checklist
+# 5. Real sky130 area only (fetches a 12 MB liberty on first run)
+./chip/synth/sky130.sh
+
+# 6. Read the onboarding checklist
 cat STATUS.md
 ```
 

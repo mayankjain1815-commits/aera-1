@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Synthesise the AERA-1 RTL with Yosys and report cell counts.
+# Synthesise the AERA-1 RTL with Yosys and report generic cell/flop counts.
 #
 # Default targets: the INT8 MAC array and the serialized attention tile. The
 # fully parallel attention_head.sv is a verification reference, not the
 # microarchitecture; its ABC run is intractable on a laptop and it is skipped.
 #
-# No sky130 liberty is installed on this Mac, so area/power stay first-order;
-# the cell counts are exact. See ../RESULTS.md for the interpretation.
+# This gives portable cell counts. For real sky130 area in um^2, run sky130.sh.
+# See ../RESULTS.md §5 for both.
 set -euo pipefail
 cd "$(dirname "$0")/../rtl"
 
