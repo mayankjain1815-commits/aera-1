@@ -111,7 +111,7 @@ make -C chip/rtl sim && make -C chip/rtl sim-requant
 | FP8 E4M3 weights + activations | **+1.8 % BER** — inside the 0.2 dB budget |
 | MAC array RTL | 4.1M MACs, **0 mismatches** vs int32 reference |
 | Requant RTL | 200k values, **0 mismatches** (found+fixed a real overflow) |
-| Windowed-attention RTL | parallel reference **0 mismatches** (1.28M outputs); serialized tile **15,068 cells**, 0 mismatches, but 98× short on throughput (correctness vehicle) |
+| Windowed-attention RTL | parallel reference **0 mismatches** (1.28M outputs); serialized tile **15,068 cells** (correctness vehicle); lane-parallel tile bit-exact at **22 cycles/window**, 2× short of the 91.7 M windows/s target |
 | Checkpoint provenance | SHA-256 manifest (`neurorx.manifest.json`), drift-checked in CI |
 | Compute at 273 PRB / 8 streams | 57,664 MAC/RE → 42.3 TMAC/s ≈ **85 TOPS** |
 | Synthesis (Yosys, generic) | **67,416 + 15,068 cells**, 4,097 + 2,020 flops, 0 problems |

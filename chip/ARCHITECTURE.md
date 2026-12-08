@@ -136,12 +136,15 @@ gives a fixed-size attention tile — no full-grid attention, no quadratic blowu
 head (W=8, D=8) end-to-end in integers — `Q·Kᵀ`, 1/√8 scaling, max subtraction,
 a 256-entry exp LUT, a 1793-entry reciprocal LUT (exact `floor(65536/Σe)`), the
 weighted sum and a symmetric round to INT8. It is bit-exact against
-`chip/bittrue/attention.py` on 20,016 windows / 1.28M outputs. The synthesizable
-form is `chip/rtl/attention_serial.sv`: a single MAC reused across queries, with
+`chip/bittrue/attention.py` on 20,016 windows / 1.28M outputs. Two synthesizable
+forms exist. `chip/rtl/attention_serial.sv` reuses one MAC across queries, with
 the same LUTs and rounding, bit-exact on the same set, ≤1,066 cycles (1,024 MACs)
-per window. Mapped to sky130 HD it is **0.121 mm²** (60 % sequential), measured.
-It is a correctness vehicle; `RESULTS.md` §4 derives the throughput a pipelined
-array would need.
+per window; mapped to sky130 HD it is **0.121 mm²** (60 % sequential), measured.
+It is the correctness vehicle. `chip/rtl/attention_lanes.sv` is the throughput
+point: one lane per query, 64 MACs/cycle with the bank remapped between phases,
+bit-exact on the same set and **22 cycles/window** (16 MAC cycles + 6 softmax
+cycles). `RESULTS.md` §4 gives the resulting window rate and the wide-array
+projection; Fmax is still projected.
 
 **Sharing:** weights are shared across all 8 streams and all subcarriers. Only
 activations scale.

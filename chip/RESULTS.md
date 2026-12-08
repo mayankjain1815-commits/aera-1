@@ -431,27 +431,40 @@ outputs, 0 mismatches), performs exactly 1,024 MACs per window, and completes on
 window in at most **1,066 cycles** — i.e. ~1 MAC/cycle. Yosys maps it to **15,068
 cells / 2,020 flops** and sky130 measures **0.121 mm²**.
 
+`chip/rtl/attention_lanes.sv` is the **lane-parallel** form: one lane per query,
+so all eight rows run together and each cycle retires one key column (scores) or
+one output column (weighted sum). The same 8×8 multiplier bank is remapped
+between the two phases, so it holds **64 multipliers, not 128**. It is bit-exact
+on the same 20,016 windows (0 mismatches) and takes **22 cycles/window**:
+8 score columns + 6 softmax bookkeeping cycles (load, max, exp, reciprocal, p,
+done) + 8 output columns. That is 1,024 MACs in 16 MAC cycles, i.e. **73 %
+multiplier utilisation** — the softmax overhead is 27 % of the schedule.
+
 ### Throughput of the attention tile
 
-The 1,066-cycle figure is a *latency* result, not a *throughput* one, and the
-difference matters. The frozen design point needs one window per 8 REs per
-stream: 273 PRB × 12 / 8 = 410 windows per stream per symbol, × 8 streams and
-28,000 symbols/s → **91.7 M windows/s**.
+The cycle count is a *latency* result; throughput is what deployment needs. The
+frozen design point needs one window per 8 REs per stream: 273 PRB × 12 / 8 = 410
+windows per stream per symbol, × 8 streams and 28,000 symbols/s → **91.7 M
+windows/s**.
 
-| Datapath | MACs/window | Windows/s | vs requirement |
+| Datapath | MACs/window | Windows/s @ 1 GHz | vs requirement |
 |---|---|---|---|
-| verified `attention_serial` (D=8, 1 head, 1 MAC/cycle @ 1 GHz) | 1,024 | 0.94 M | **98× short** |
-| architecture point (d=32, 4 heads) on a 1,024-MAC array @ 2 GHz | 16,384 | 125 M | **1.36× headroom** |
+| verified `attention_serial` (D=8, 1 head, 1 MAC/cycle) | 1,024 | 0.94 M | **98× short** |
+| verified `attention_lanes` (D=8, 1 head, 64 MACs, 22 cycles) | 1,024 | 45.5 M | **2.0× short** |
+| architecture point (d=32, 4 heads) on a 1,024-MAC array, scaled 22-cycle schedule | 16,384 | 45.5 M | closes at **2.02 GHz** |
 
-So the serialized tile meets the 35.7 µs *latency* budget by 33× (1.07 µs/window
-at 1 GHz) while needing ~98 instances to meet throughput. It was deliberately
-built with one multiplier: it is the bit-exact correctness vehicle, not the
-throughput design. The architecture's d=32, 4-head attention is 16,384
-MAC/window, i.e. **1.50 TMAC/s** at the required window rate — 73 % of one
-1,024-MAC array at 2 GHz, which closes at ≥1.47 GHz. Those figures are
-arithmetic from the measured cycle count and the frozen parameters, not a
-measured pipelined design. The pipeline is the next RTL step and is listed as
-such in `ROADMAP.md`.
+The lane-parallel tile is 48× faster than the serialized one and needs only two
+instances at 1 GHz (or one at 2.02 GHz) to meet the window rate. The 22-cycle
+schedule also fixes the wide-array projection: the d=32/4-head workload is
+16,384 MACs = 16 cycles on a 1,024-MAC array, plus the same 6 bookkeeping cycles,
+so one array at 2 GHz reaches 90.9 M windows/s — 0.9 % short of 91.7 M, closing
+at 2.02 GHz. This is arithmetic from measured cycle counts and the frozen
+parameters, not a measured 1,024-MAC pipeline. Widening the bank is the next RTL
+step (`ROADMAP.md`).
+
+A 1.07 µs window also sits 33× inside the 35.7 µs symbol budget, so latency was
+never the problem; the serialized tile's 1 MAC/cycle was simply the wrong cost
+point for throughput.
 
 
 
@@ -517,6 +530,7 @@ that would replace the projected power number.
 | Requant is bit-exact | **measured**, 200k values (§4) |
 | Windowed-attention head is bit-exact | **measured**, 20,016 windows / 1.28M outputs (§4) |
 | Serialized attention tile is bit-exact | **measured**, same 20,016 windows, ≤1,066 cycles/window (§4) |
+| Lane-parallel attention tile is bit-exact | **measured**, same 20,016 windows, 22 cycles/window (§4) |
 | Checkpoint provenance is pinned | **measured**, SHA-256 manifest (`neurorx.manifest.json`) |
 | Design synthesises clean | **measured**, 67,416 + 15,068 generic cells (§5) |
 | sky130 HD area | **measured**, 0.621 mm² for both blocks (§5.2) |

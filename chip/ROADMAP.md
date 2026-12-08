@@ -45,11 +45,15 @@ real chip team produces before committing silicon.
 - [x] `chip/rtl/requant.sv`: shift + round + saturate (INT32 → INT8).
 - [x] `chip/rtl/fp8_mul.sv`: E4M3 multiply (RNE, sticky, sat, NaN, signed zero) —
       **exhaustive 65,536/65,536 pairs, 0 mismatches** (`make -C chip/rtl sim-fp8mul`).
-- [x] `chip/rtl/softmax_lut.sv`: 256-entry exp LUT + normaliser.
+- [x] `chip/rtl/exp_lut.svh` + `inv_lut.svh`: 256-entry exp LUT and 1,793-entry
+      exact reciprocal LUT, emitted by the bit-true Python reference.
 - [x] `chip/rtl/attention_head.sv`: W=8, D=8 integer attention — bit-exact on
       20,016 windows / 1.28M outputs (`make -C chip/rtl sim-attention`).
 - [x] `chip/rtl/attention_serial.sv`: serialized microarchitecture, bit-exact on
       the same set, ≤1,066 cycles/window, **15,068 cells / 2,020 flops**.
+- [x] `chip/rtl/attention_lanes.sv`: lane-parallel microarchitecture, bit-exact on
+      the same set, **22 cycles/window**, 64 shared multipliers
+      (`make -C chip/rtl sim-attention-lanes`).
 - [x] Verilator testbenches: random INT8 (4.1M MACs), real trained weights
       (7.7M MACs), FP8 multiplier (65,536 exhaustive), requant (200k) — zero mismatches.
 
@@ -93,10 +97,11 @@ is mostly waiting on tool runs. If anything has to give, cut **LDPC** (the
 and the **pipelined attention datapath**, and ship the **bit-exact GEMM + softmax
 tile** — the part that is unambiguously "a chip".
 
-The serialized attention tile is bit-exact but **98× short on throughput**
-(1 MAC/cycle); `RESULTS.md` §4 shows the d=32/4-head workload needs 1.50 TMAC/s
-and fits one 1,024-MAC array at ≥1.47 GHz. **Pipelining that datapath is the next
-RTL step**, ahead of any optional model work.
+The lane-parallel attention tile is bit-exact at **22 cycles/window** (2.0× short
+at 1 GHz, 48× faster than the serialized form); `RESULTS.md` §4 shows the
+d=32/4-head workload needs 16,384 MACs/window and fits a 1,024-MAC array at
+2.02 GHz on the same schedule. **Widening the bank is the next RTL step**, ahead
+of any optional model work.
 
 ## Every day
 

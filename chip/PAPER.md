@@ -37,6 +37,9 @@ Contributions, all reproducible on a laptop:
    independent int32 reference on 4.1M random MACs, and against the *trained
    model's own weights* on 7.7M MACs — zero mismatches in both. An E4M3
    multiplier matches its software reference on **all 65,536 input pairs**.
+   The softmax/weighted-sum attention tile is bit-exact in three RTL forms (a
+   parallel verification reference, a 1-MAC serialized correctness vehicle, and
+   a 64-MAC lane-parallel form at 22 cycles/window).
    Rounding bugs that broke 7 of 200,000 requantisations and 660 of 65,536
    products were found and fixed by the same testbenches.
 5. **A first-order compute budget**: 57,664 MAC/RE → **42.3 TMAC/s ≈ 85 TOPS**
@@ -239,6 +242,12 @@ single MAC (1,024 MACs per window, ~1 MAC/cycle). It is bit-exact on the same
 **15,068 cells / 2,020 flops**. It is a correctness vehicle, not the throughput
 design; §6.4 quantifies the gap.
 
+`attention_lanes.sv` is the throughput point: one lane per query, all eight rows
+in parallel, with the 8×8 multiplier bank remapped between the score and
+weighted-sum phases (64 multipliers, not 128). It is bit-exact on the same
+vectors and takes **22 cycles/window** — 48× faster than the serialized form,
+with 73 % multiplier utilisation; the remaining 27 % is softmax bookkeeping.
+
 ## 6. Results
 
 | SNR | LS+MMSE BER | AERA-1 BER | ΔBER | Equivalent gain |
@@ -337,15 +346,19 @@ fade diversity doing its job, not a change in the estimator. Real slots at
 
 A cycle count is only half a hardware result. At the frozen design point the
 receiver needs **91.7 M attention windows/s** (410 windows per stream-symbol × 8
-streams × 28,000 symbols/s). The verified tile does 1,024 MACs per window with a
-single multiplier: at 1 GHz that is 0.94 M windows/s, **98× short of throughput**,
-even though one window takes 1.07 µs and so meets the 35.7 µs symbol budget by
-33×. It is a bit-exact correctness vehicle.
+streams × 28,000 symbols/s). The serialized tile does 1,024 MACs per window with
+a single multiplier: at 1 GHz that is 0.94 M windows/s, **98× short**. It meets
+latency easily — 1.07 µs of a 35.7 µs symbol — but it is a correctness vehicle,
+not a throughput design.
 
-The architecture's d=32, 4-head attention is 16,384 MAC/window, **1.50 TMAC/s**
-at the required window rate — 73 % of one 1,024-MAC array at 2 GHz, closing at
-≥1.47 GHz. That is arithmetic from the measured cycle count and the frozen
-parameters, not a measured pipeline; the pipelined datapath is the next RTL step.
+The lane-parallel tile keeps all 1,024 MACs but issues 64 at a time: 22 cycles
+per window, of which 16 are MAC cycles. At 1 GHz that is **45.5 M windows/s**,
+2.0× short, so two instances (or one at 2.02 GHz) cover the workload. The same
+22-cycle schedule applied to the d=32, 4-head point (16,384 MAC/window) puts
+16,384 MACs on a 1,024-MAC array in 16 cycles plus the 6 bookkeeping cycles, i.e.
+**one array at 2.02 GHz** meets 91.7 M windows/s. These are arithmetic from
+measured cycle counts, not a measured 1,024-MAC pipeline; widening the bank is
+the next RTL step.
 
 ### 6.5 Pilot corruption
 

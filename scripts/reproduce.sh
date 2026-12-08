@@ -31,8 +31,9 @@ echo "== 6/15  windowed-attention head, fully parallel, bit-exact =="
 make -C chip/rtl sim-attention
 
 echo
-echo "== 7/15  windowed-attention tile, serialized, bit-exact =="
+echo "== 7/15  windowed-attention tile, serialized + lane-parallel, bit-exact =="
 make -C chip/rtl sim-attention-serial
+make -C chip/rtl sim-attention-lanes
 
 echo
 echo "== 8/15  RTL co-simulation on real trained weights =="

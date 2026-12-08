@@ -73,9 +73,10 @@ Priority: **P0 = this month**, **P1 = this month if capacity**, **P2 = next**.
 | B4 | Checkpoint provenance manifest (SHA-256 + config) | P0 | me ✅ | done | G3 |
 | B4b | Pilot-corruption / security sweep (`perturb.py`) | P1 | me ✅ | done | security |
 | B5 | Windowed-attention RTL + bit-exact co-sim | P0 | me ✅ | done | G4b |
-| B6 | `softmax_lut.sv` (256-entry exp LUT + normaliser) | P0 | me ✅ | done | G4b |
+| B6 | Exp + reciprocal LUTs (`exp_lut.svh`, `inv_lut.svh`) | P0 | me ✅ | done | G4b |
 | B6b | Serialized attention tile + synthesis (15,068 cells) | P0 | me ✅ | done | G4b |
-| B6c | Pipelined attention datapath (1,024 MACs, 91.7 M windows/s point) | P1 | me | 2 d | G5 |
+| B6c | Lane-parallel attention tile (8 lanes, 64 MACs, 22 cycles/window) | P0 | me ✅ | done | G5 |
+| B6d | Widen to a 1,024-MAC array (d=32, 4 heads; 2.02 GHz target) | P1 | me | 3 d | G5 |
 | B7 | Verilator lint clean + CI fast tests | P1 | me ✅ | done | — |
 | B8 | sky130 OpenLane run (Docker/cloud) | P0 | gpu | 1 d + queue | G5 |
 | B9 | FPGA Fmax via nextpnr (if board/tool available) | P1 | gpu | 1 d | G5 |

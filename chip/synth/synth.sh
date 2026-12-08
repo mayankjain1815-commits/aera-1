@@ -10,8 +10,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../rtl"
 
-TOPS=${TOP:-${TOPS:-"gemm_array attention_serial"}}
-SRC="gemm_array.sv requant.sv attention_serial.sv"
+TOPS=${TOP:-${TOPS:-"gemm_array attention_serial attention_lanes"}}
+SRC="gemm_array.sv requant.sv attention_serial.sv attention_lanes.sv"
 
 for TOP in $TOPS; do
     LOG=../synth/yosys_${TOP}.log
