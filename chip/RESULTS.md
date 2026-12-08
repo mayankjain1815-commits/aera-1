@@ -199,6 +199,31 @@ code cannot average out. Closing that needs cross-slot interleaving or LDPC, and
 is out of scope for this revision. The honest claim is **estimator BER gain
 survives FEC; block-level gain is real but limited by the single-slot codeword.**
 
+### Pilot corruption (the security gate)
+
+Neural receivers are known to be adversarially sensitive, so `chip/model/perturb.py`
+corrupts the *pilot* grid and gives the identical corrupted observations to both
+receivers. Two attacks: additive complex Gaussian pilot noise scaled to the
+pilot RMS, and nulling a contiguous fraction of pilot subcarriers (partial-band
+jamming). 60 frames per point, paired.
+
+| Attack | Amount | LS+MMSE BER | Neural BER | ΔBER |
+|---|---|---|---|---|
+| clean | — | 3.698e-02 | 2.873e-02 | +22.3 % |
+| pilot noise | 0.10 | 4.021e-02 | 3.032e-02 | +24.6 % ± 3.2 |
+| pilot noise | 0.30 | 5.839e-02 | 4.249e-02 | +27.2 % ± 2.7 |
+| pilot noise | 1.00 | 1.764e-01 | 1.259e-01 | +28.6 % ± 2.1 |
+| nulled band | 10 % | 7.186e-02 | 4.429e-02 | +38.4 % ± 2.8 |
+| nulled band | 30 % | 1.357e-01 | 1.146e-01 | +15.5 % ± 3.3 |
+
+The learned estimator degrades **less** than LS+MMSE under every attack in this
+sweep (the relative gain grows from +22 % clean to +25–38 % under noise/nulling;
+heavy nulling gives back some of it, +15.5 %). That is a genuinely positive
+robustness result, but it is *not* a worst-case guarantee: these are random and
+structured attacks on the pilots, not optimised adversarial examples. At 20 dB
+the picture is the same (clean +26.7 %, pilot noise +28–32 %, 10 % nulling
++42.5 %, 30 % nulling +15.5 %); logs in `notes/perturb-*.log`.
+
 ### What the receiver actually is
 
 The network predicts a **correction to the LS channel estimate** and keeps the
@@ -460,6 +485,8 @@ that would replace the projected power number.
 | Learned estimator on denser pilots, high-order QAM | **negative result** — −1.2 to −9.5 dB (§1) |
 | Estimator BER gain survives FEC | **measured**, +10→+30 % coded BER over 0–12 dB (§1) |
 | Coded BLER gain | **measured but limited** — single-slot codeword, 0.913→0.867 at 8 dB (§1) |
+| Neural estimator under pilot corruption | **measured** — degrades less than LS, +15–38 % (§1) |
+| Worst-case adversarial examples | **not attempted** — random/structured attacks only (§1) |
 | E4M3 costs <0.2 dB | **measured**, +1.8 % BER (§3) |
 | FP8 beats global-scale INT8 by 9.6 dB on conv1 | **measured** (§4) |
 | MAC array is bit-exact on random INT8 | **measured**, 4.1M MACs (§4) |

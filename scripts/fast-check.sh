@@ -19,6 +19,7 @@ echo "== bit-true references =="
 $PY chip/bittrue/fp8.py
 $PY chip/bittrue/attention.py --selftest
 $PY chip/model/coded.py --selftest
+$PY chip/model/perturb.py --selftest
 
 echo
 echo "== RTL lint + bit-exact sims =="

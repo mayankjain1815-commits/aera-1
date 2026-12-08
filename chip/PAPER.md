@@ -339,6 +339,26 @@ at the required window rate — 73 % of one 1,024-MAC array at 2 GHz, closing at
 ≥1.47 GHz. That is arithmetic from the measured cycle count and the frozen
 parameters, not a measured pipeline; the pipelined datapath is the next RTL step.
 
+### 6.5 Pilot corruption
+
+A receiver that only works on a clean pilot grid is not deployable, so we corrupt
+the pilots and hand both receivers the same observations: additive complex
+Gaussian pilot noise, and nulling a contiguous band of pilot subcarriers.
+
+| Attack (15 dB) | LS+MMSE | Neural | ΔBER |
+|---|---|---|---|
+| clean | 3.698e-2 | 2.873e-2 | +22.3 % |
+| pilot noise 0.3×RMS | 5.839e-2 | 4.249e-2 | +27.2 % |
+| pilot noise 1.0×RMS | 1.764e-1 | 1.259e-1 | +28.6 % |
+| 10 % band nulled | 7.186e-2 | 4.429e-2 | +38.4 % |
+| 30 % band nulled | 1.357e-1 | 1.146e-1 | +15.5 % |
+
+The learned estimator is **not** the more fragile one: it keeps a 15–38 % BER
+advantage under attack, and at 20 dB the ordering is unchanged. Heavy nulling
+costs it some of its edge. These are random and structured attacks, not
+worst-case adversarial examples, so this is evidence of robustness, not a
+certificate.
+
 Synthesis (Yosys, generic cells): **67,416 cells** for the MAC array and
 **15,068 cells** for the serialized attention tile, with 4,097 + 2,020 flops and
 0 problems. Mapped onto sky130 HD the same two blocks measure **500,251 µm² +
@@ -348,8 +368,9 @@ installed here. No 5 nm area is claimed.
 
 ## 7. Threats to validity
 
-- **Simulated channel only.** No field data, no measured channel sounder. The
-  known adversarial sensitivity of neural receivers [R18] is untested here.
+- **Simulated channel only.** No field data, no measured channel sounder.
+  Adversarial sensitivity [R18] is probed only with random pilot noise and
+  structured pilot nulling (§6.5), not with optimised worst-case examples.
 - **Coded numbers use a stand-in code.** The rate-1/2 K=7 convolutional code is
   one codeword per slot with no cross-slot interleaving, so BLER is pessimistic;
   the BER trend is the transferable result, not the absolute BLER.

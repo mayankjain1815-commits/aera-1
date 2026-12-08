@@ -76,6 +76,9 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
   ≤1,066 cycles/window, synthesises to **15,068 cells / 2,020 flops**
 - ✅ **Coded BER after FEC** — estimator gain survives decoding and grows:
   +10.1 % BER at 0 dB → +30.0 % at 12 dB (rate-1/2 K=7, soft Viterbi)
+- ✅ **Pilot-corruption sweep** — under pilot noise and band nulling the learned
+  estimator degrades *less* than LS+MMSE (+15–38 % BER advantage, 15/20 dB);
+  random/structured attacks only, not worst-case (`chip/model/perturb.py`)
 - ✅ **Checkpoint provenance** — SHA-256 manifest pins `neurorx.pt`; `--check`
   fails on drift (`chip/model/neurorx.manifest.json`)
 - ⬜ sky130 Fmax/power (needs OpenLane — no Docker on this Mac)

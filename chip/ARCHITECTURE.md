@@ -222,7 +222,10 @@ Acceptance gates:
 - G5: synthesis meets timing at target clock on the chosen flow.
 
 Security gate (from arXiv:2610.30345): run a perturbation sweep and report BLER
-degradation, because neural receivers are adversarially sensitive.
+degradation, because neural receivers are adversarially sensitive. **Done for
+random pilot noise and pilot nulling** — the learned estimator degrades less than
+LS+MMSE (`chip/model/perturb.py`, `RESULTS.md` §1). Worst-case adversarial
+examples remain untested.
 
 ---
 

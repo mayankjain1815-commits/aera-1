@@ -43,8 +43,10 @@ echo "== 9/15  neural receiver BER (sparse pilots, 150 frames) =="
 $PY chip/model/nr_neural_rx.py eval --snrs 0 5 10 15 20 --frames 150
 
 echo
-echo "== 10/15  channel-mismatch robustness (120 frames) =="
+echo "== 10/15  channel-mismatch robustness + pilot-corruption sweep (120/60 frames) =="
 $PY chip/model/robustness.py --frames 120
+$PY chip/model/perturb.py --frames 60 --snr 15
+$PY chip/model/perturb.py --frames 60 --snr 20
 
 echo
 echo "== 11/15  modulation generality: 16/64/256-QAM (60 frames) =="
