@@ -179,8 +179,10 @@ Four independent layers:
    subnormals, ties and saturation, against `fp8.py::mul_bits`.
 4. **Requant** — 200,000 values spanning full range, near-boundary, and 111,773
    saturating cases.
+5. **Attention** — 20,016 windows / 1.28M outputs for both the parallel reference
+   and the serialized tile, plus structured edge cases.
 
-All four report **zero mismatches**. Exhaustive enumeration earned its keep: the
+All five report **zero mismatches**. Exhaustive enumeration earned its keep: the
 first multiplier dropped the bit shifted out during significand normalisation,
 which changed 660 of 65,536 results by one ULP — all near ties, and invisible to
 a sampled BER run. The bit is now carried as sticky through rounding.
@@ -228,6 +230,12 @@ also pinned in the reference self-test: uniform scores give the column mean of
 V, scaling Q and K sharpens attention, and the row maximum is exactly zero so Σe
 is never zero. The reciprocal LUT is checked against integer division for every
 reachable denominator in the reference self-test.
+
+The fully parallel head is a verification reference. The synthesizable
+microarchitecture, `attention_serial.sv`, processes one query at a time through
+one 8-lane dot product and one 8-lane weighted sum. It is bit-exact on the same
+20,016 windows, takes at most 1,066 cycles per window, and synthesises to
+**15,068 cells / 2,020 flops**.
 
 ## 6. Results
 
@@ -315,9 +323,11 @@ direction but only modestly: one codeword spans one slot, so a deep fade
 corrupts a burst the code cannot average out. Cross-slot interleaving or LDPC is
 needed for a block-level number, and is left out of this revision.
 
-Synthesis (Yosys, generic cells): **67,416 cells**, 4,096 flip-flops, 0 problems.
-Area and Fmax are not measured — no sky130 liberty on this machine — so the
-5 nm figures in `ARCHITECTURE.md` remain estimates and are labelled as such.
+Synthesis (Yosys, generic cells): **67,416 cells** for the MAC array and
+**15,068 cells** for the serialized attention tile, with 4,097 + 2,020 flops and
+0 problems. Area and Fmax are not measured — no sky130 liberty on this machine —
+so the 5 nm figures in `ARCHITECTURE.md` remain estimates and are labelled as
+such.
 
 ## 7. Threats to validity
 
@@ -351,9 +361,10 @@ baseline, and in carrying the design to bit-exact RTL and synthesis.
 The interesting result is not that a neural network can beat LS+MMSE. It is that
 a **56 KiB correction network** (57,890 parameters, 56.5 KiB at FP8) recovers
 about a third of the 4× gap between LS+MMSE and perfect CSI, survives FP8 quantisation
-at a 1.8 % BER cost, and maps onto a verified MAC array. That is the shape of a
-block you could actually put in a 6G receive chain: small, bypassable, exact
-where it matters, learned where it helps.
+at a 1.8 % BER cost, and maps onto a verified MAC array plus a bit-exact
+windowed-attention tile. That is the shape of a block you could actually put in
+a 6G receive chain: small, bypassable, exact where it matters, learned where it
+helps.
 
 Next: retraining with a bias constraint for high-order QAM, LDPC with cross-slot
 interleaving, and sky130 timing closure on the GPU host.

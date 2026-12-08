@@ -35,8 +35,9 @@ nvidia-6g/
 ├── README.md                  # this file
 ├── STATUS.md                  # checklist against NVIDIA's 5 onboarding steps
 ├── PLAN.md                    # 7–31 Dec plan, backlog, next 48 hours
-├── .github/                   # PR template + CODEOWNERS
+├── .github/                   # PR template, CODEOWNERS, fast-check CI
 ├── .venv/                     # Python 3.13 env: aodt_client, torch, numpy
+├── requirements.txt           # pinned Python deps for the chip work
 ├── docs/
 │   ├── ngc-onboarding.md      # NGC account, org, CLI, invite acceptance
 │   ├── ngc-org-admin.md       # org console: profile, teams, users, keys, logs
@@ -53,7 +54,7 @@ nvidia-6g/
 │   ├── PAPER.md               # arXiv-style write-up
 │   ├── model/                 # PyTorch link-level model, receiver, budget.py
 │   ├── bittrue/               # E4M3 FP8 emulation, FP8 eval, RTL co-sim
-│   ├── rtl/                   # SystemVerilog MAC array, FP8 mul, requant, testbenches
+│   ├── rtl/                   # SystemVerilog MAC array, FP8 mul, requant, attention, testbenches
 │   └── synth/                 # Yosys synthesis, netlist, cell counts
 ├── repos/
 │   ├── aerial-cuda-accelerated-ran/   # cuPHY, cuMAC, pyAerial  (SDK 26-2-cubb)
@@ -65,6 +66,7 @@ nvidia-6g/
 └── scripts/
     ├── check-env.sh           # report what is installed / missing
     ├── sync-repos.sh          # pull latest + LFS for all repos
+    ├── fast-check.sh          # selftests + RTL lint/sims (pre-commit, CI)
     └── reproduce.sh           # regenerate every number in chip/RESULTS.md
 ```
 
@@ -108,7 +110,7 @@ make -C chip/rtl sim && make -C chip/rtl sim-requant
 | FP8 E4M3 weights + activations | **+1.8 % BER** — inside the 0.2 dB budget |
 | MAC array RTL | 4.1M MACs, **0 mismatches** vs int32 reference |
 | Requant RTL | 200k values, **0 mismatches** (found+fixed a real overflow) |
-| Windowed-attention RTL | 20,016 windows / 1.28M outputs, **0 mismatches** |
+| Windowed-attention RTL | parallel reference **0 mismatches** (1.28M outputs); serialized tile **15,068 cells**, 0 mismatches |
 | Checkpoint provenance | SHA-256 manifest (`neurorx.manifest.json`), drift-checked in CI |
 | Compute at 273 PRB / 8 streams | 57,664 MAC/RE → 42.3 TMAC/s ≈ **85 TOPS** |
 | Synthesis (Yosys, generic) | **67,416 cells**, 4,096 flops, 0 problems |
@@ -134,7 +136,13 @@ cd ~/nvidia-6g
 # 2. Confirm the AODT client imports and shows its CLI
 ./.venv/bin/python -c "import aodt_client; print(aodt_client.DigitalTwinClient)"
 
-# 3. Read the onboarding checklist
+# 3. Fast checks (model invariants, bit-true refs, RTL lint + sims)
+./scripts/fast-check.sh
+
+# 4. Full evidence run (BER sweeps, synthesis) — ~minutes
+./scripts/reproduce.sh
+
+# 5. Read the onboarding checklist
 cat STATUS.md
 ```
 

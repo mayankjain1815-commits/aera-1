@@ -5,10 +5,11 @@ OC        := obj_cosim
 OQ        := obj_requant
 OF        := obj_fp8mul
 OA        := obj_attention
+OS        := obj_attention_serial
 
-.PHONY: all sim sim-requant sim-fp8mul sim-attention cosim lint clean
+.PHONY: all sim sim-requant sim-fp8mul sim-attention sim-attention-serial cosim lint clean
 
-all: sim sim-requant sim-fp8mul sim-attention cosim
+all: sim sim-requant sim-fp8mul sim-attention sim-attention-serial cosim
 
 # --- MAC array, random INT8 ---------------------------------------------------
 $(OG)/Vgemm_array: gemm_array.sv tb_gemm.cpp
@@ -51,6 +52,14 @@ sim-attention: $(OA)/Vattention_head attention_vectors.bin
 attention_vectors.bin: ../bittrue/attention.py
 	cd ../bittrue && $(abspath $(PY)) attention.py --gen 20000 $(abspath ../rtl/attention_vectors.bin)
 
+# --- serialized attention tile, bit-exact -----------------------------------
+$(OS)/Vattention_serial: attention_serial.sv exp_lut.svh inv_lut.svh tb_attention_serial.cpp
+	$(VERILATOR) --cc --exe --build -j 0 -Wall -Wno-fatal \
+		--top-module attention_serial -Mdir $(OS) attention_serial.sv tb_attention_serial.cpp
+
+sim-attention-serial: $(OS)/Vattention_serial attention_vectors.bin
+	./$(OS)/Vattention_serial attention_vectors.bin
+
 exp_lut.svh: ../bittrue/attention.py
 	cd ../bittrue && $(abspath $(PY)) attention.py --emit-lut $(abspath exp_lut.svh)
 
@@ -65,11 +74,12 @@ $(OQ)/Vrequant: requant.sv tb_requant.cpp
 sim-requant: $(OQ)/Vrequant
 	./$(OQ)/Vrequant 200000
 
-lint: gemm_array.sv requant.sv fp8_mul.sv attention_head.sv
+lint: gemm_array.sv requant.sv fp8_mul.sv attention_head.sv attention_serial.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module gemm_array gemm_array.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module requant requant.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module fp8_mul fp8_mul.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module attention_head attention_head.sv
+	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module attention_serial attention_serial.sv
 
 clean:
-	rm -rf $(OG) $(OC) $(OQ) $(OF) $(OA) attention_vectors.bin
+	rm -rf $(OG) $(OC) $(OQ) $(OF) $(OA) $(OS) attention_vectors.bin

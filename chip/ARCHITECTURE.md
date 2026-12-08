@@ -136,9 +136,11 @@ gives a fixed-size attention tile — no full-grid attention, no quadratic blowu
 head (W=8, D=8) end-to-end in integers — `Q·Kᵀ`, 1/√8 scaling, max subtraction,
 a 256-entry exp LUT, a 1793-entry reciprocal LUT (exact `floor(65536/Σe)`), the
 weighted sum and a symmetric round to INT8. It is bit-exact against
-`chip/bittrue/attention.py` on 20,016 windows / 1.28M outputs. The block is
-combinational as a functional reference; the production version pipelines one
-query per cycle and reuses the same LUTs, which is what the area budget assumes.
+`chip/bittrue/attention.py` on 20,016 windows / 1.28M outputs. The synthesizable
+form is `chip/rtl/attention_serial.sv`: one query at a time, one 8-lane dot
+product and one 8-lane weighted sum, bit-exact on the same set, ≤1,066
+cycles/window, **15,068 cells / 2,020 flops**. The area budget above assumes
+this serialized schedule.
 
 **Sharing:** weights are shared across all 8 streams and all subcarriers. Only
 activations scale.

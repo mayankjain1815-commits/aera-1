@@ -48,6 +48,8 @@ real chip team produces before committing silicon.
 - [x] `chip/rtl/softmax_lut.sv`: 256-entry exp LUT + normaliser.
 - [x] `chip/rtl/attention_head.sv`: W=8, D=8 integer attention — bit-exact on
       20,016 windows / 1.28M outputs (`make -C chip/rtl sim-attention`).
+- [x] `chip/rtl/attention_serial.sv`: serialized microarchitecture, bit-exact on
+      the same set, ≤1,066 cycles/window, **15,068 cells / 2,020 flops**.
 - [x] Verilator testbenches: random INT8 (4.1M MACs), real trained weights
       (7.7M MACs), FP8 multiplier (65,536 exhaustive), requant (200k) — zero mismatches.
 
@@ -61,8 +63,8 @@ are fixed.
 
 - [ ] Yosys synthesis to sky130 liberty (OpenLane container) — area, critical
       path, Fmax.
-- [ ] If no Docker: Yosys generic + `stat` for cell/area counts, and an FPGA
-      flow (nextpnr ECP5) for a real Fmax number.
+- [x] If no Docker: Yosys generic + `stat` for cell/flop counts (done: 67,416 +
+      15,068 cells), and an FPGA flow (nextpnr ECP5) for a real Fmax number.
 - [ ] Power estimate from switching activity (Yosys `power` or hand calc
       `α·C·V²·f` with the synthesized netlist).
 - [ ] Close the loop: does the measured TOPS/area/power match `ARCHITECTURE.md`

@@ -377,23 +377,36 @@ properties: uniform scores give the column mean of V, doubling Q and K sharpens
 attention, and the row max is always exactly zero so the exponential never
 divides by zero.
 
+`attention_head.sv` computes all eight queries in parallel and exists for
+unambiguous verification. The **synthesizable microarchitecture** is
+`chip/rtl/attention_serial.sv`: one query at a time, one 8-lane dot product and
+one 8-lane weighted sum, with the same LUTs and rounding. It is bit-exact
+against the same 20,016 vectors (1.28M outputs, 0 mismatches) and completes one
+window in at most **1,066 cycles**. Yosys maps it to **15,068 cells / 2,020
+flops** (`make -C chip/rtl sim-attention-serial`).
 
 
-`chip/synth/synth.sh`:
+
+## 5. Synthesis (Yosys, generic cells)
+
+`chip/synth/synth.sh` synthesises both the MAC array and the serialized
+attention tile:
 
 ```
-67,416 cells
- 4,096 flip-flops   (2,048 accumulators + 2,048 output registers, 32 bit each)
-15,600 XOR / 7,300 XNOR / 20,547 NAND ...
- 0 design problems
+gemm_array:       67,416 cells, 4,097 flops
+attention_serial: 15,068 cells, 2,020 flops
 ```
+
+The MAC-array flops break down as 2,048 accumulator bits + 2,048 output-register
+bits + one reset flop. The attention tile's 2,020 flops are the Q/K/V row
+registers, the score/exp/weight registers and the FSM.
 
 No sky130 liberty is installed on this Mac, so **area and Fmax are not measured**
-— that needs OpenLane (Docker) or the GPU host. The cell count is exact. A first-
-order sanity estimate: at ~2,000 gate-equivalents per mm² in a 5 nm node and
-~5 mW/MHz, 67k cells is on the order of 0.03 mm² for one tile, dominated by the
-4,096 accumulator flops. That is an estimate, not a measurement, and is labelled
-as such in `ARCHITECTURE.md`.
+— that needs OpenLane (Docker) or the GPU host. The cell counts are exact. A
+first-order sanity estimate: at ~2,000 gate-equivalents per mm² in a 5 nm node
+and ~5 mW/MHz, the two blocks are on the order of 0.03–0.04 mm², dominated by the
+MAC array's 4,096 accumulator flops. That is an estimate, not a measurement, and
+is labelled as such in `ARCHITECTURE.md`.
 
 ## 6. What is proven vs. projected
 
@@ -414,8 +427,9 @@ as such in `ARCHITECTURE.md`.
 | FP8 multiplier is bit-exact, exhaustively | **measured**, 65,536/65,536 products (§4) |
 | Requant is bit-exact | **measured**, 200k values (§4) |
 | Windowed-attention head is bit-exact | **measured**, 20,016 windows / 1.28M outputs (§4) |
+| Serialized attention tile is bit-exact | **measured**, same 20,016 windows, ≤1,066 cycles/window (§4) |
 | Checkpoint provenance is pinned | **measured**, SHA-256 manifest (`neurorx.manifest.json`) |
-| Design synthesises clean | **measured**, 67,416 cells (§5) |
+| Design synthesises clean | **measured**, 67,416 cells (MAC array) + 15,068 cells (attention tile) (§5) |
 | sky130 area / Fmax / power | **projected** — no PDK here |
 | 85 TOPS at a 0.5 ms slot | **projected** — needs 441 tiles |
 | Fabricated silicon | **not attempted** — out of scope, see ROADMAP |

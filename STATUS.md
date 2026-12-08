@@ -62,15 +62,17 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
   Python reference (exhaustive, incl. NaN/signed-zero/subnormals/ties); found and
   fixed a real rounding bug (dropped sticky bit, 660/65,536 one-ULP errors)
 - ✅ RTL `requant` bit-exact (200k values); **found and fixed a real overflow bug**
-- ✅ Yosys synthesis: 67,416 cells, 4,096 flops, 0 problems
+- ✅ Yosys synthesis: **67,416 cells** (MAC array) + **15,068 cells** (serialized
+  attention tile), 4,097 + 2,020 flops, 0 problems
 - ✅ 16-QAM generality: same QPSK-trained checkpoint holds **+0.6–1.1 dB**
   (max-log ML demapper), confirming it learned channel structure
 - ✅ 64-QAM: **+0.4–0.8 dB** on the trained pilot pattern (same checkpoint)
 - ⚠️ 256-QAM: **negative result** — +0.72 dB at 20 dB, then −0.88 / −5.94 dB at
   25/30 dB; denser pilots make high-order QAM worse. See `chip/RESULTS.md` §1.
 - ✅ `chip/RESULTS.md` + `chip/PAPER.md` + `scripts/reproduce.sh` (13 stages)
-- ✅ **Windowed-attention head RTL** — bit-exact on 20,016 windows / 1.28M
-  outputs; 256-entry exp LUT generated from the Python reference (`attention_head.sv`)
+- ✅ **Windowed-attention head RTL** — fully parallel reference bit-exact on
+  20,016 windows / 1.28M outputs; **serialized tile** bit-exact on the same set,
+  ≤1,066 cycles/window, synthesises to **15,068 cells / 2,020 flops**
 - ✅ **Coded BER after FEC** — estimator gain survives decoding and grows:
   +10.1 % BER at 0 dB → +30.0 % at 12 dB (rate-1/2 K=7, soft Viterbi)
 - ✅ **Checkpoint provenance** — SHA-256 manifest pins `neurorx.pt`; `--check`

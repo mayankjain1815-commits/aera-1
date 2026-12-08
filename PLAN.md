@@ -20,7 +20,7 @@ entitlement) is already active, so it is no longer on the critical path.
 | Program | NVIDIA AI Aerial **Active** (Evaluation, term 2031-12-04). Local repos cloned, venv ready. |
 | NGC org | Console accessible; profile/teams/service keys still to be configured. |
 | Chip | Gates **G1–G4 met**: model beats LS+MMSE, FP8 penalty measured, INT8/FP8 RTL bit-exact, real-weight co-sim clean. |
-| Chip gaps | Attention pipeline, sky130 area/Fmax/power. |
+| Chip gaps | sky130 area/Fmax/power. |
 | Team | 1 person (you). Roles defined in `docs/team.md`; first hire = RTL/verification. |
 
 ---
@@ -72,7 +72,8 @@ Priority: **P0 = this month**, **P1 = this month if capacity**, **P2 = next**.
 | B4 | Checkpoint provenance manifest (SHA-256 + config) | P0 | me ✅ | done | G3 |
 | B5 | Windowed-attention RTL + bit-exact co-sim | P0 | me ✅ | done | G4b |
 | B6 | `softmax_lut.sv` (256-entry exp LUT + normaliser) | P0 | me ✅ | done | G4b |
-| B7 | Verilator lint clean + CI fast tests | P1 | me | half day | — |
+| B6b | Serialized attention tile + synthesis (15,068 cells) | P0 | me ✅ | done | G4b |
+| B7 | Verilator lint clean + CI fast tests | P1 | me ✅ | done | — |
 | B8 | sky130 OpenLane run (Docker/cloud) | P0 | gpu | 1 d + queue | G5 |
 | B9 | FPGA Fmax via nextpnr (if board/tool available) | P1 | gpu | 1 d | G5 |
 | B10 | Update RESULTS/PAPER with measured area/Fmax/power | P0 | me+you | half day | G6 |

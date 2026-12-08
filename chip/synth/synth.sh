@@ -1,24 +1,35 @@
 #!/usr/bin/env bash
-# Synthesise the AERA-1 MAC array with Yosys and report cell counts.
+# Synthesise the AERA-1 RTL with Yosys and report cell counts.
+#
+# Default targets: the INT8 MAC array and the serialized attention tile. The
+# fully parallel attention_head.sv is a verification reference, not the
+# microarchitecture; its ABC run is intractable on a laptop and it is skipped.
+#
 # No sky130 liberty is installed on this Mac, so area/power stay first-order;
-# the cell count is exact. See ../../chip/RESULTS.md for the interpretation.
+# the cell counts are exact. See ../RESULTS.md for the interpretation.
 set -euo pipefail
 cd "$(dirname "$0")/../rtl"
 
-TOP=${TOP:-gemm_array}
-LOG=../synth/yosys_${TOP}.log
-OUT=../synth/netlist_${TOP}.v
+TOPS=${TOP:-${TOPS:-"gemm_array attention_serial"}}
+SRC="gemm_array.sv requant.sv attention_serial.sv"
 
-yosys -p "
-  read_verilog -sv gemm_array.sv requant.sv
-  hierarchy -top ${TOP}
-  synth -top ${TOP}
-  stat
-  write_verilog -noattr ${OUT}
-" > "$LOG" 2>&1 || { tail -40 "$LOG"; exit 1; }
+for TOP in $TOPS; do
+    LOG=../synth/yosys_${TOP}.log
+    OUT=../synth/netlist_${TOP}.v
+    yosys -p "
+      read_verilog -sv ${SRC}
+      hierarchy -top ${TOP}
+      synth -top ${TOP}
+      stat
+      write_verilog -noattr ${OUT}
+    " > "$LOG" 2>&1 || { echo "=== ${TOP} FAILED ==="; tail -40 "$LOG"; exit 1; }
 
-echo "=== ${TOP} synthesis ==="
-awk '/^=== '"${TOP}"' ===$/{n++} n==2' "$LOG" | sed '/^6\. Executing/,$d'
-echo
-echo "netlist: $(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
-echo "log:     $(cd "$(dirname "$LOG")" && pwd)/$(basename "$LOG")"
+    echo "=== ${TOP} synthesis ==="
+    grep -E '^ +[0-9]+ +cells$' "$LOG" | tail -1
+    awk -v pat="=== ${TOP} ===" '$0==pat{n++} n==2' "$LOG" \
+        | grep -E '\$_DFF|\$_SDFF|\$_ALDFF' \
+        | awk '{s+=$1} END{print "  flops: " s}'
+    echo "netlist: $(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
+    echo "log:     $(cd "$(dirname "$LOG")" && pwd)/$(basename "$LOG")"
+    echo
+done

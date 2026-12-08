@@ -1,0 +1,4 @@
+# AERA-1 Python dependencies (chip model + bit-true references).
+# Tested on macOS 27.2.1 / Python 3.13.5.
+numpy==2.5.5
+torch==2.15.0
