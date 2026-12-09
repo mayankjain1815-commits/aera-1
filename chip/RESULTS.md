@@ -440,6 +440,14 @@ on the same 20,016 windows (0 mismatches) and takes **22 cycles/window**:
 done) + 8 output columns. That is 1,024 MACs in 16 MAC cycles, i.e. **73 %
 multiplier utilisation** — the softmax overhead is 27 % of the schedule.
 
+The cost of that parallelism is area: the exp and reciprocal lookups are
+combinational, so each of the 64 (`row, key`) exp evaluations and each of the 8
+reciprocals instantiates its own copy of the LUT logic. That multiplicity, not
+the multipliers, dominates the tile's standard-cell area. Time-sharing the LUTs
+across lanes (one lookup per cycle) would cut area roughly in proportion at
++14 cycles/window; the lane-parallel form is the throughput point, and the
+serialized form is the area point.
+
 ### Throughput of the attention tile
 
 The cycle count is a *latency* result; throughput is what deployment needs. The
@@ -472,17 +480,20 @@ point for throughput.
 
 ### 5.1 Generic Yosys cells
 
-`chip/synth/synth.sh` synthesises both the MAC array and the serialized
-attention tile:
+`chip/synth/synth.sh` synthesises the MAC array and both attention tiles:
 
 ```
 gemm_array:       67,416 cells, 4,097 flops
 attention_serial: 15,068 cells, 2,020 flops
+attention_lanes: 106,660 cells, 4,704 flops
 ```
 
 The MAC-array flops break down as 2,048 accumulator bits + 2,048 output-register
-bits + one reset flop. The attention tile's 2,020 flops are the Q/K/V row
-registers, the score/exp/weight registers and the FSM.
+bits + one reset flop. The serialized attention tile's 2,020 flops are the Q/K/V
+row registers, the score/exp/weight registers and the FSM. The lane-parallel
+tile's 4,704 flops hold all eight Q rows, the 64 scores and the 64 weights; its
+cell count is 7.1× the serialized tile, almost all of it the replicated exp and
+reciprocal LUT logic described in §4.
 
 ### 5.2 Real sky130 HD area
 
@@ -532,7 +543,7 @@ that would replace the projected power number.
 | Serialized attention tile is bit-exact | **measured**, same 20,016 windows, ≤1,066 cycles/window (§4) |
 | Lane-parallel attention tile is bit-exact | **measured**, same 20,016 windows, 22 cycles/window (§4) |
 | Checkpoint provenance is pinned | **measured**, SHA-256 manifest (`neurorx.manifest.json`) |
-| Design synthesises clean | **measured**, 67,416 + 15,068 generic cells (§5) |
+| Design synthesises clean | **measured**, 67,416 + 15,068 + 106,660 generic cells (§5) |
 | sky130 HD area | **measured**, 0.621 mm² for both blocks (§5.2) |
 | Fmax / power | **projected** — no OpenSTA/OpenLane here |
 | 85 TOPS at a 0.5 ms slot | **projected** — needs 441 tiles |

@@ -130,6 +130,11 @@ always_ff @(posedge clk or negedge rst_n) begin
         state <= S_IDLE;
         done  <= 1'b0;
         j <= '0; d <= '0;
+        for (int ii = 0; ii < W; ii++) begin
+            mx[ii]   <= '0;
+            esum[ii] <= '0;
+            inv[ii]  <= '0;
+        end
     end else begin
         done <= 1'b0;
 

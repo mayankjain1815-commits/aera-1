@@ -30,7 +30,9 @@ else
 fi || { echo "ERROR: sky130 liberty sha256 mismatch (delete $LIB and retry)"; exit 1; }
 rm -f "$LIB.sha256"
 
-TOPS=${TOPS:-"attention_serial attention_lanes gemm_array"}
+TOPS=${TOPS:-"attention_serial gemm_array"}
+# attention_lanes maps to ~100k standard cells; add it explicitly:
+#   TOPS="attention_lanes" ./chip/synth/sky130.sh
 SRC="gemm_array.sv requant.sv attention_serial.sv attention_lanes.sv exp_lut.svh inv_lut.svh"
 
 for TOP in $TOPS; do
