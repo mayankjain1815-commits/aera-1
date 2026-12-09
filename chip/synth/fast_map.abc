@@ -1,0 +1,7 @@
+# Fast ABC mapping script: the standard-cell mapping steps from Yosys'
+# liberty script, without scorr/dc2/dretime/fraig (area is an upper bound).
+strash
+&get -n
+&dch -f
+&nf
+&put

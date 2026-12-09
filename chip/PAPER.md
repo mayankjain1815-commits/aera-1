@@ -353,7 +353,9 @@ not a throughput design.
 
 The lane-parallel tile keeps all 1,024 MACs but issues 64 at a time: 22 cycles
 per window, of which 16 are MAC cycles. At 1 GHz that is **45.5 M windows/s**,
-2.0× short, so two instances (or one at 2.02 GHz) cover the workload. The same
+2.0× short, so two instances at 1.01 GHz (or one at 2.02 GHz) cover the workload.
+On measured sky130 area that is 2 × 0.686 = 1.37 mm², versus 11.9 mm² for the
+~98 serialized tiles the same throughput would need — 8.7× less silicon. The same
 22-cycle schedule applied to the d=32, 4-head point (16,384 MAC/window) puts
 16,384 MACs on a 1,024-MAC array in 16 cycles plus the 6 bookkeeping cycles, i.e.
 **one array at 2.02 GHz** meets 91.7 M windows/s. These are arithmetic from
@@ -382,10 +384,15 @@ certificate.
 
 Synthesis (Yosys, generic cells): **67,416 cells** for the MAC array and
 **15,068 cells** for the serialized attention tile, with 4,097 + 2,020 flops and
-0 problems. Mapped onto sky130 HD the same two blocks measure **500,251 µm² +
-121,121 µm² = 0.621 mm²**, 27.9 % of it sequential. That area is measured with
-`stat -liberty`; Fmax and power are not, because no OpenSTA/OpenLane flow is
-installed here. No 5 nm area is claimed.
+0 problems. The lane-parallel tile is **106,660 cells / 4,704 flops**; its 7.1×
+cell count over the serialized form is the replicated exp/reciprocal LUT logic,
+not the multipliers. Mapped onto sky130 HD the MAC array and serialized tile
+measure **500,251 µm² + 121,121 µm² = 0.621 mm²**, 27.9 % of it sequential, and
+the lane-parallel tile measures **686,372 µm² = 0.686 mm²** (83,413 cells, 21.5 %
+sequential). The lane tile's area uses the reduced ABC script (`FAST=1`) because
+the default mapping did not finish in practical time, so it is an upper bound.
+Those areas are measured with `stat -liberty`; Fmax and power are not, because no
+OpenSTA/OpenLane flow is installed here. No 5 nm area is claimed.
 
 ## 7. Threats to validity
 

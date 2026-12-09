@@ -462,7 +462,11 @@ windows/s**.
 | architecture point (d=32, 4 heads) on a 1,024-MAC array, scaled 22-cycle schedule | 16,384 | 45.5 M | closes at **2.02 GHz** |
 
 The lane-parallel tile is 48× faster than the serialized one and needs only two
-instances at 1 GHz (or one at 2.02 GHz) to meet the window rate. The 22-cycle
+instances at 1.01 GHz (or one at 2.02 GHz) to meet the window rate. Area makes
+the comparison sharper: meeting 91.7 M windows/s with serialized tiles takes
+~98 × 0.121 = **11.9 mm²**, while two lane tiles take 2 × 0.686 = **1.37 mm²** —
+8.7× less silicon for the same throughput, using the measured sky130 areas
+(§5.2). The 22-cycle
 schedule also fixes the wide-array projection: the d=32/4-head workload is
 16,384 MACs = 16 cycles on a 1,024-MAC array, plus the same 6 bookkeeping cycles,
 so one array at 2 GHz reaches 90.9 M windows/s — 0.9 % short of 91.7 M, closing
@@ -505,13 +509,22 @@ is fetched once and pinned by SHA-256.
 |---|---|---|---|---|---|
 | `gemm_array` (8×8×32 INT8) | 55,086 | 500,251.03 | 0.500 | 112,773 (22.5 %) | 1 |
 | `attention_serial` (W=8, D=8) | 11,552 | 121,121.16 | 0.121 | 60,639 (50.1 %) | ≤1,066/window |
-| **total** | **66,638** | **621,372.19** | **0.621** | 173,412 (27.9 %) | |
+| `attention_lanes` (W=8, D=8, fast map) | 83,413 | 686,372.04 | 0.686 | 147,383 (21.5 %) | 22/window |
+| **MAC array + serialized tile** | **66,638** | **621,372.19** | **0.621** | 173,412 (27.9 %) | |
 
-So the two verified blocks are **0.62 mm² of sky130**, 28 % of it sequential. That
-is a measurement, not an estimate. The earlier "~0.03 mm² in 5 nm" figure was a
-first-order guess and is retired: a 130 nm number is what the tools here can
-actually produce, and it is large because 4,096 accumulator flops dominate and
-sky130 cells are ~30–50× the area of a 5 nm cell. A 5 nm area is not claimed.
+So the MAC array plus the serialized attention tile are **0.62 mm² of sky130**,
+28 % of it sequential. That is a measurement, not an estimate. The lane-parallel
+tile is an alternative to the serialized one, not an addition: it measures
+**0.686 mm²**, 5.7× the serialized tile and only 1.4× the MAC array, 21.5 %
+sequential. Two lane tiles (1.37 mm²) deliver the 91.7 M windows/s at 1.01 GHz.
+Its row uses the reduced ABC script (`FAST=1`, `chip/synth/fast_map.abc`) because
+the default mapping did not finish in a practical time on this machine; the
+skipped `scorr`/`dc2`/`dretime`/`fraig` steps mean the default-mapped area would
+be somewhat **smaller**, so 0.686 mm² is an upper bound. The earlier "~0.03 mm²
+in 5 nm" figure was a first-order guess and is retired: a 130 nm number is what
+the tools here can actually produce, and it is large because 4,096 accumulator
+flops dominate and sky130 cells are ~30–50× the area of a 5 nm cell. A 5 nm area
+is not claimed.
 
 `sta`/Fmax and power are still **not measured**. Yosys' `sta` pass rejects cell
 instances on this flow and neither OpenSTA nor OpenROAD is installed. The
@@ -544,7 +557,7 @@ that would replace the projected power number.
 | Lane-parallel attention tile is bit-exact | **measured**, same 20,016 windows, 22 cycles/window (§4) |
 | Checkpoint provenance is pinned | **measured**, SHA-256 manifest (`neurorx.manifest.json`) |
 | Design synthesises clean | **measured**, 67,416 + 15,068 + 106,660 generic cells (§5) |
-| sky130 HD area | **measured**, 0.621 mm² for both blocks (§5.2) |
+| sky130 HD area | **measured**, 0.621 mm² MAC+serialized tile; **0.686 mm²** lane tile (fast map, upper bound) (§5.2) |
 | Fmax / power | **projected** — no OpenSTA/OpenLane here |
 | 85 TOPS at a 0.5 ms slot | **projected** — needs 441 tiles |
 | Fabricated silicon | **not attempted** — out of scope, see ROADMAP |

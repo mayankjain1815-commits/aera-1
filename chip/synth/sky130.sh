@@ -10,7 +10,8 @@
 # The liberty file is 12 MB and is not committed; it is fetched on first use and
 # pinned by SHA-256.
 set -euo pipefail
-cd "$(dirname "$0")/../rtl"
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+cd "$SCRIPT_DIR/../rtl"
 
 LIB_DIR=../synth/lib
 LIB=$LIB_DIR/sky130_fd_sc_hd__tt_025C_1v80.lib
@@ -33,7 +34,14 @@ rm -f "$LIB.sha256"
 TOPS=${TOPS:-"attention_serial gemm_array"}
 # attention_lanes maps to ~100k standard cells; add it explicitly:
 #   TOPS="attention_lanes" ./chip/synth/sky130.sh
+# Set FAST=1 for the reduced ABC script (fast_map.abc); area is then an upper
+# bound, because scorr/dc2/dretime/fraig are skipped.
 SRC="gemm_array.sv requant.sv attention_serial.sv attention_lanes.sv exp_lut.svh inv_lut.svh"
+
+ABC_ARGS="-liberty ${LIB}"
+if [ "${FAST:-0}" = "1" ]; then
+    ABC_ARGS="${ABC_ARGS} -script ${SCRIPT_DIR}/fast_map.abc"
+fi
 
 for TOP in $TOPS; do
     LOG=../synth/yosys_sky130_${TOP}.log
@@ -44,7 +52,7 @@ for TOP in $TOPS; do
       hierarchy -top ${TOP}
       synth -top ${TOP} -noabc
       dfflibmap -liberty ${LIB}
-      abc -liberty ${LIB}
+      abc ${ABC_ARGS}
       opt_clean
       stat -liberty ${LIB}
       write_verilog -noattr ${OUT}

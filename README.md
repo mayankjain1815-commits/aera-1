@@ -114,8 +114,8 @@ make -C chip/rtl sim && make -C chip/rtl sim-requant
 | Windowed-attention RTL | parallel reference **0 mismatches** (1.28M outputs); serialized tile **15,068 cells** (correctness vehicle); lane-parallel tile bit-exact at **22 cycles/window**, 2× short of the 91.7 M windows/s target |
 | Checkpoint provenance | SHA-256 manifest (`neurorx.manifest.json`), drift-checked in CI |
 | Compute at 273 PRB / 8 streams | 57,664 MAC/RE → 42.3 TMAC/s ≈ **85 TOPS** |
-| Synthesis (Yosys, generic) | **67,416 + 15,068 cells**, 4,097 + 2,020 flops, 0 problems |
-| sky130 HD area | **0.621 mm²** measured (`chip/synth/sky130.sh`), 27.9 % sequential |
+| Synthesis (Yosys, generic) | **67,416 + 15,068 + 106,660 cells**, 4,097 + 2,020 + 4,704 flops, 0 problems |
+| sky130 HD area | **0.621 mm²** measured for MAC+serialized tile (27.9 % sequential); **0.686 mm²** lane-parallel tile (fast map) |
 
 Full detail, including what is *projected* rather than measured, is in
 **`chip/RESULTS.md`**.

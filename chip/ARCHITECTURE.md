@@ -245,8 +245,9 @@ examples remain untested.
 
 Local toolchain: `verilator`, `yosys` (with `stat -liberty` + `abc -liberty`),
 `iverilog`. `chip/synth/sky130.sh` fetches the sky130 HD liberty, pins its SHA-256
-and measures **area in µm²** locally: 0.500 mm² for the MAC array and 0.121 mm²
-for the attention tile. Timing and power still need OpenLane/OpenSTA, which need
+and measures **area in µm²** locally: 0.500 mm² for the MAC array, 0.121 mm² for
+the serialized attention tile and 0.686 mm² for the lane-parallel tile (fast ABC
+map, upper bound). Timing and power still need OpenLane/OpenSTA, which need
 Docker (absent on this Mac) — that runs in CI or on the GPU host later.
 
 **Tiny tile (what actually fits a shuttle):** 1 stream, 64 subcarriers, d=16,

@@ -63,7 +63,8 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
   fixed a real rounding bug (dropped sticky bit, 660/65,536 one-ULP errors)
 - ✅ RTL `requant` bit-exact (200k values); **found and fixed a real overflow bug**
 - ✅ Yosys synthesis: **67,416 cells** (MAC array) + **15,068 cells** (serialized
-  attention tile), 4,097 + 2,020 flops, 0 problems
+  attention tile) + **106,660 cells** (lane-parallel tile), 0 problems; the
+  lane-parallel tile runs **22 cycles/window**, 48× faster than serialized
 - ✅ 16-QAM generality: same QPSK-trained checkpoint holds **+0.6–1.1 dB**
   (max-log ML demapper), confirming it learned channel structure
 - ✅ 64-QAM: **+0.4–0.8 dB** on the trained pilot pattern (same checkpoint)
@@ -84,7 +85,8 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
 - ✅ **Checkpoint provenance** — SHA-256 manifest pins `neurorx.pt`; `--check`
   fails on drift (`chip/model/neurorx.manifest.json`)
 - ⬜ sky130 Fmax/power (needs OpenLane — no Docker on this Mac)
-- ✅ sky130 **area** measured: 0.500 mm² MAC array + 0.121 mm² attention tile
+- ✅ sky130 **area** measured: 0.500 mm² MAC array + 0.121 mm² serialized tile,
+  and 0.686 mm² for the lane-parallel tile (fast ABC map, upper bound)
   (`chip/synth/sky130.sh`)
 
 ## 7. Team & process
