@@ -66,7 +66,8 @@ are fixed.
 ## Week 3 — 20–26 Dec: synthesis and budget closure
 
 - [x] Sky130 area measured without Docker: `chip/synth/sky130.sh` maps with
-      `abc -liberty` and reports `stat -liberty` area (0.621 mm² total).
+      `abc -liberty` and reports `stat -liberty` area (0.621 mm² MAC + serialized
+      tile; 0.686 mm² lane-parallel tile via `FAST=1`, an upper bound).
 - [ ] Sky130 **timing** (OpenLane/OpenSTA container) — critical path, Fmax.
 - [x] If no Docker: Yosys generic cells + `stat -liberty` sky130 area. nextpnr is
       not packaged for this Mac, so an FPGA Fmax is still open.
