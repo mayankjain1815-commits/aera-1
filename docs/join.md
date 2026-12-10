@@ -89,4 +89,4 @@ two-week mutual trial.
 **Timeline:** applications close **7 days** after the post; first decisions
 within **10 days**; start within **2 weeks**.
 
-Contact: `mayankjain1815@gmail.com` · GitHub `mayankjain1815-commits`
+Contact: `mayankjain1815@gmail.com` · GitHub `mayankjain1815-commits/aera-1`

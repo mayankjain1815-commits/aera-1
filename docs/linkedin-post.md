@@ -65,7 +65,7 @@ hours/week, start date. Details in comments.
 ## First comment (put the link here)
 
 Role details, evidence and the application format:
-<https://github.com/mayankjain1815-commits/nvidia-6g/blob/main/docs/join.md>
+<https://github.com/mayankjain1815-commits/aera-1/blob/main/docs/join.md>
 
 Happy to answer technical questions in the comments — especially "which number
 would you not trust yet?" That is the conversation I want.
