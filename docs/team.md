@@ -18,6 +18,9 @@ Important distinction:
 
 ---
 
+Public role page: `docs/join.md` · post copy: `docs/linkedin-post.md` ·
+selection funnel and rubric: `docs/recruiting.md`.
+
 ## Roles
 
 | Role | Owns | Deliverable | Suggested load |

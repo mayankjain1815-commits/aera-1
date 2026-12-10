@@ -26,3 +26,6 @@ chip/model/golden.npz
 
 # sky130 liberty is 12 MB; sky130.sh fetches and sha256-checks it
 chip/synth/lib/
+
+# candidate tracker (personal data, never commit)
+notes/candidates.csv
