@@ -191,9 +191,13 @@ always_ff @(posedge clk or negedge rst_n) begin
         // EL shared exp lookups per cycle: 16 cycles for the 8x8 tile
         S_EXP: begin
             for (int u = 0; u < EL; u++) begin
+                // Blocking writes on purpose: Verilator 5.03 cannot prove two
+                // dynamic-index NBAs to the same array are disjoint and aborts
+                // with "Multiple Write refs on LHS of NBA". These arrays are
+                // read only in later states, so the semantics are identical.
                 e_tmp[u] = exp_lut(exp_idx(qsc[exp_row(g, u)][exp_col(g, u)]
                                            - mx[exp_row(g, u)]));
-                e[exp_row(g, u)][exp_col(g, u)] <= e_tmp[u];
+                e[exp_row(g, u)][exp_col(g, u)] = e_tmp[u];
             end
             if (g == GB'(NEXP-1)) begin
                 g <= '0;
@@ -210,7 +214,7 @@ always_ff @(posedge clk or negedge rst_n) begin
                 for (int jj = 0; jj < W; jj++)
                     sum_tmp[inv_row(g, u)] = sum_tmp[inv_row(g, u)]
                                              + {3'd0, e[inv_row(g, u)][jj]};
-                inv[inv_row(g, u)] <= inv_lut(sum_tmp[inv_row(g, u)]);
+                inv[inv_row(g, u)] = inv_lut(sum_tmp[inv_row(g, u)]);
             end
             if (g == GB'(NINV-1)) begin
                 g <= '0;
