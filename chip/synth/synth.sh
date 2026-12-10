@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Synthesise the AERA-1 RTL with Yosys and report generic cell/flop counts.
 #
-# Default targets: the INT8 MAC array, the serialized attention tile and the
-# lane-parallel attention tile. The fully parallel attention_head.sv is a
+# Default targets: the INT8 MAC array, the serialized attention tile, the
+# lane-parallel attention tile and its LUT-time-shared variant. The fully parallel attention_head.sv is a
 # verification reference, not the microarchitecture; its ABC run is intractable
 # on a laptop and it is skipped.
 #
@@ -11,8 +11,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../rtl"
 
-TOPS=${TOP:-${TOPS:-"gemm_array attention_serial attention_lanes"}}
-SRC="gemm_array.sv requant.sv attention_serial.sv attention_lanes.sv"
+TOPS=${TOP:-${TOPS:-"gemm_array attention_serial attention_lanes attention_lanes_ts"}}
+SRC="gemm_array.sv requant.sv attention_serial.sv attention_lanes.sv attention_lanes_ts.sv"
 
 for TOP in $TOPS; do
     LOG=../synth/yosys_${TOP}.log

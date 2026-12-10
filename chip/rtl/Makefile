@@ -7,10 +7,11 @@ OF        := obj_fp8mul
 OA        := obj_attention
 OS        := obj_attention_serial
 OL        := obj_attention_lanes
+OT        := obj_attention_lanes_ts
 
-.PHONY: all sim sim-requant sim-fp8mul sim-attention sim-attention-serial sim-attention-lanes cosim lint clean
+.PHONY: all sim sim-requant sim-fp8mul sim-attention sim-attention-serial sim-attention-lanes sim-attention-lanes-ts cosim lint clean
 
-all: sim sim-requant sim-fp8mul sim-attention sim-attention-serial sim-attention-lanes cosim
+all: sim sim-requant sim-fp8mul sim-attention sim-attention-serial sim-attention-lanes sim-attention-lanes-ts cosim
 
 # --- MAC array, random INT8 ---------------------------------------------------
 $(OG)/Vgemm_array: gemm_array.sv tb_gemm.cpp
@@ -69,6 +70,14 @@ $(OL)/Vattention_lanes: attention_lanes.sv exp_lut.svh inv_lut.svh tb_attention_
 sim-attention-lanes: $(OL)/Vattention_lanes attention_vectors.bin
 	./$(OL)/Vattention_lanes attention_vectors.bin
 
+# --- lane-parallel attention tile, LUT-time-shared, bit-exact ---------------
+$(OT)/Vattention_lanes_ts: attention_lanes_ts.sv exp_lut.svh inv_lut.svh tb_attention_lanes_ts.cpp
+	$(VERILATOR) --cc --exe --build -j 0 -Wall -Wno-fatal \
+		--top-module attention_lanes_ts -Mdir $(OT) attention_lanes_ts.sv tb_attention_lanes_ts.cpp
+
+sim-attention-lanes-ts: $(OT)/Vattention_lanes_ts attention_vectors.bin
+	./$(OT)/Vattention_lanes_ts attention_vectors.bin
+
 exp_lut.svh: ../bittrue/attention.py
 	cd ../bittrue && $(abspath $(PY)) attention.py --emit-lut $(abspath exp_lut.svh)
 
@@ -83,13 +92,14 @@ $(OQ)/Vrequant: requant.sv tb_requant.cpp
 sim-requant: $(OQ)/Vrequant
 	./$(OQ)/Vrequant 200000
 
-lint: gemm_array.sv requant.sv fp8_mul.sv attention_head.sv attention_serial.sv attention_lanes.sv
+lint: gemm_array.sv requant.sv fp8_mul.sv attention_head.sv attention_serial.sv attention_lanes.sv attention_lanes_ts.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module gemm_array gemm_array.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module requant requant.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module fp8_mul fp8_mul.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module attention_head attention_head.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module attention_serial attention_serial.sv
 	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module attention_lanes attention_lanes.sv
+	$(VERILATOR) --lint-only -Wall -Wno-fatal --top-module attention_lanes_ts attention_lanes_ts.sv
 
 clean:
-	rm -rf $(OG) $(OC) $(OQ) $(OF) $(OA) $(OS) $(OL) attention_vectors.bin
+	rm -rf $(OG) $(OC) $(OQ) $(OF) $(OA) $(OS) $(OL) $(OT) attention_vectors.bin

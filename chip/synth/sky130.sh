@@ -36,7 +36,7 @@ TOPS=${TOPS:-"attention_serial gemm_array"}
 #   TOPS="attention_lanes" ./chip/synth/sky130.sh
 # Set FAST=1 for the reduced ABC script (fast_map.abc); area is then an upper
 # bound, because scorr/dc2/dretime/fraig are skipped.
-SRC="gemm_array.sv requant.sv attention_serial.sv attention_lanes.sv exp_lut.svh inv_lut.svh"
+SRC="gemm_array.sv requant.sv attention_serial.sv attention_lanes.sv attention_lanes_ts.sv exp_lut.svh inv_lut.svh"
 
 ABC_ARGS="-liberty ${LIB}"
 if [ "${FAST:-0}" = "1" ]; then
