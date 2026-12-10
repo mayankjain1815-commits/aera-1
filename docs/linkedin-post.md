@@ -1,10 +1,23 @@
 # LinkedIn / group post copy
 
 Post the long version with the repo link in the first comment (LinkedIn
-downranks posts with links in the body). **Attach the card**
-`docs/assets/aera-1-recruiting.png` (2400×1254; a 1200×627 copy is
-`aera-1-recruiting-1200x627.png`). Public role page: `docs/join.md`.
+downranks posts with links in the body). **Attach the 3D card**
+`docs/assets/aera-1-recruiting.png` (2400×1254; the exact LinkedIn size is
+`aera-1-recruiting-1200x627.png`). A flat variant is kept as
+`aera-1-recruiting-flat*.png`. Public role page: `docs/join.md`.
 Applications go to **mayankjain1815@gmail.com**.
+
+The card is CSS 3D + inline SVG, not an AI-generated image, so the numbers are
+exact. Source: `docs/assets/aera-1-recruiting-card.html`. Re-render after an
+edit:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless=new --disable-gpu --hide-scrollbars \
+  --force-device-scale-factor=2 --window-size=1200,627 \
+  --screenshot=docs/assets/aera-1-recruiting.png \
+  "file://$PWD/docs/assets/aera-1-recruiting-card.html"
+```
 
 **Eligibility: only people selected for the NVIDIA 6G Developer Program.** State
 it in the post body, not only in the comments.

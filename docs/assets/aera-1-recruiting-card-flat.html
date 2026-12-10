@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AERA-1 recruiting card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #04070d; }
+  #card {
+    position: relative; width: 1200px; height: 627px; overflow: hidden;
+    background:
+      radial-gradient(900px 520px at 88% 8%, rgba(34,211,238,.18), transparent 62%),
+      radial-gradient(700px 480px at 4% 96%, rgba(163,230,53,.10), transparent 60%),
+      linear-gradient(135deg, #050a14 0%, #081225 52%, #06101f 100%);
+    font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    color: #e8f1f8;
+  }
+  #card::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(120,200,230,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,200,230,.055) 1px, transparent 1px);
+    background-size: 30px 30px;
+    mask-image: radial-gradient(900px 600px at 60% 40%, #000 30%, transparent 85%);
+  }
+  .left { position: absolute; left: 64px; top: 58px; width: 640px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 13px; letter-spacing: 3.2px; font-weight: 600;
+    color: #67e8f9; text-transform: uppercase;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #a3e635;
+         box-shadow: 0 0 12px #a3e635; }
+  h1 {
+    margin-top: 22px; font-size: 118px; line-height: .92; font-weight: 800;
+    letter-spacing: -3px;
+    background: linear-gradient(100deg, #ffffff 20%, #a5f3fc 58%, #67e8f9 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub {
+    margin-top: 14px; font-size: 25px; letter-spacing: 5px; font-weight: 500;
+    color: #9fb6c9; text-transform: uppercase;
+  }
+  .chips { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip {
+    font-size: 12.5px; font-weight: 600; letter-spacing: 1.1px;
+    color: #bde9f4; padding: 8px 13px; border-radius: 999px;
+    border: 1px solid rgba(103,232,249,.35);
+    background: rgba(103,232,249,.07);
+  }
+  .cta {
+    margin-top: 40px; display: flex; align-items: center; gap: 16px;
+  }
+  .pill {
+    font-size: 17px; font-weight: 700; letter-spacing: 2.4px; color: #04121a;
+    background: linear-gradient(95deg, #67e8f9, #a3e635);
+    padding: 13px 22px; border-radius: 999px;
+  }
+  .foot { margin-top: 20px; font-size: 13px; color: #7f95a8; letter-spacing: .4px; }
+  .foot b { color: #b7c8d6; font-weight: 600; }
+  .right { position: absolute; right: 42px; top: 40px; width: 480px; height: 547px; }
+  svg { width: 100%; height: 100%; display: block; }
+  .divider {
+    position: absolute; left: 706px; top: 70px; width: 1px; height: 487px;
+    background: linear-gradient(180deg, transparent, rgba(103,232,249,.30), transparent);
+  }
+</style>
+</head>
+<body>
+<div id="card">
+  <div class="left">
+    <div class="eyebrow"><span class="dot"></span> Open collaboration · 2026</div>
+    <h1>AERA-1</h1>
+    <div class="sub">AI-native 6G PHY</div>
+    <div class="chips">
+      <span class="chip">BIT-EXACT RTL</span>
+      <span class="chip">1.28M OUTPUTS · 0 MISMATCHES</span>
+      <span class="chip">22 CYCLES / WINDOW</span>
+      <span class="chip">0.686 mm² SKY130</span>
+    </div>
+    <div class="cta"><span class="pill">BUILD IT WITH US</span></div>
+    <div class="foot">
+      Volunteer · knowledge-sharing · <b>NVIDIA 6G Developer Program</b> members<br>
+      RTL / verification · physical design · ML + PHY
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="right">
+    <svg viewBox="0 0 480 547" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="die" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0e2a3a"/>
+          <stop offset="1" stop-color="#071522"/>
+        </linearGradient>
+        <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#67e8f9"/>
+          <stop offset="1" stop-color="#a3e635"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#22d3ee" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="6"/>
+        </filter>
+      </defs>
+
+      <circle cx="250" cy="260" r="215" fill="url(#glow)"/>
+
+      <!-- chip die -->
+      <rect x="52" y="118" width="330" height="330" rx="26" fill="url(#die)"
+            stroke="url(#edge)" stroke-width="1.6" opacity=".95"/>
+      <rect x="68" y="134" width="298" height="298" rx="18"
+            stroke="#67e8f9" stroke-opacity=".18" stroke-width="1"/>
+
+      <!-- attention heatmap 8x8 -->
+      <g transform="translate(84,150)">
+        <g id="hm">
+          <!-- generated below -->
+        </g>
+        <rect x="-1" y="-1" width="146" height="146" rx="4"
+              stroke="#67e8f9" stroke-opacity=".25" fill="none"/>
+      </g>
+
+      <!-- MAC array blocks -->
+      <g transform="translate(252,152)" fill="#0b2233" stroke="#67e8f9" stroke-opacity=".30">
+        <rect x="0" y="0" width="102" height="46" rx="6"/>
+        <rect x="0" y="54" width="102" height="46" rx="6"/>
+        <rect x="0" y="108" width="102" height="46" rx="6"/>
+      </g>
+      <g font-family="Helvetica Neue, Arial" font-size="9" fill="#8fd8e8" letter-spacing="1.2">
+        <text x="262" y="176">Q · K SCORE</text>
+        <text x="262" y="230">SOFTMAX</text>
+        <text x="262" y="284">P · V SUM</text>
+      </g>
+
+      <!-- output bars -->
+      <g transform="translate(84,318)">
+        <g fill="#67e8f9">
+          <rect x="0"   y="52" width="8" height="28" rx="2" opacity=".55"/>
+          <rect x="14"  y="38" width="8" height="42" rx="2" opacity=".7"/>
+          <rect x="28"  y="46" width="8" height="34" rx="2" opacity=".6"/>
+          <rect x="42"  y="22" width="8" height="58" rx="2" opacity=".85"/>
+          <rect x="56"  y="34" width="8" height="46" rx="2" opacity=".75"/>
+          <rect x="70"  y="10" width="8" height="70" rx="2"/>
+          <rect x="84"  y="28" width="8" height="52" rx="2" opacity=".8"/>
+          <rect x="98"  y="42" width="8" height="38" rx="2" opacity=".65"/>
+          <rect x="112" y="30" width="8" height="50" rx="2" opacity=".78"/>
+          <rect x="126" y="48" width="8" height="32" rx="2" opacity=".58"/>
+        </g>
+        <line x1="0" y1="82" x2="134" y2="82" stroke="#a3e635" stroke-opacity=".45"/>
+      </g>
+
+      <!-- constellation -->
+      <g fill="#a3e635">
+        <circle cx="300" cy="352" r="3" opacity=".9"/>
+        <circle cx="322" cy="338" r="2.4" opacity=".7"/>
+        <circle cx="338" cy="360" r="3.2" opacity=".95"/>
+        <circle cx="312" cy="372" r="2.2" opacity=".6"/>
+        <circle cx="348" cy="330" r="2.6" opacity=".8"/>
+        <circle cx="360" cy="352" r="2" opacity=".55"/>
+        <circle cx="330" cy="386" r="2.6" opacity=".75"/>
+        <circle cx="352" cy="378" r="2.2" opacity=".62"/>
+      </g>
+      <g stroke="#a3e635" stroke-opacity=".18">
+        <path d="M300 352 L322 338 L348 330 L360 352 L352 378 L330 386 L312 372 Z"/>
+      </g>
+
+      <!-- neural nodes to chip -->
+      <g>
+        <path d="M404 210 C 394 210 392 220 384 226" stroke="#67e8f9" stroke-opacity=".55" stroke-width="1.2"/>
+        <path d="M404 246 C 394 246 392 240 384 236" stroke="#67e8f9" stroke-opacity=".35" stroke-width="1.2"/>
+        <path d="M404 282 C 394 282 392 262 384 248" stroke="#67e8f9" stroke-opacity=".28" stroke-width="1.2"/>
+        <circle cx="410" cy="210" r="5" fill="#67e8f9"/>
+        <circle cx="410" cy="246" r="5" fill="#67e8f9" opacity=".8"/>
+        <circle cx="410" cy="282" r="5" fill="#67e8f9" opacity=".6"/>
+        <circle cx="432" cy="228" r="4" fill="#a3e635" opacity=".85"/>
+        <circle cx="432" cy="264" r="4" fill="#a3e635" opacity=".65"/>
+        <path d="M415 210 L427 228 M415 246 L427 228 M415 246 L427 264 M415 282 L427 264"
+              stroke="#67e8f9" stroke-opacity=".25"/>
+      </g>
+
+      <!-- label -->
+      <text x="54" y="490" font-family="Helvetica Neue, Arial" font-size="10.5"
+            fill="#7f95a8" letter-spacing="2.6">MODEL → BIT-EXACT RTL → SILICON AREA</text>
+      <line x1="54" y1="504" x2="420" y2="504" stroke="#67e8f9" stroke-opacity=".22"/>
+    </svg>
+  </div>
+</div>
+<script>
+  // deterministic attention heatmap, 8x8
+  const g = document.getElementById('hm');
+  const vals = [
+    12,28,44,72,96,64,38,18,
+    18,36,58,88,100,74,46,22,
+    10,24,40,66,92,58,34,16,
+    16,32,52,80,98,70,42,20,
+    8,20,36,60,86,54,30,14,
+    14,30,48,76,94,66,40,19,
+    11,26,42,70,90,62,36,17,
+    13,29,46,74,93,65,39,18
+  ];
+  let s = '';
+  const cell = 18;
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      const v = vals[y*8+x];
+      const a = 0.06 + v/100*0.88;
+      s += `<rect x="${x*cell}" y="${y*cell}" width="17" height="17" rx="2"
+             fill="#22d3ee" fill-opacity="${a.toFixed(3)}"/>`;
+    }
+  }
+  g.innerHTML = s;
+</script>
+</body>
+</html>
