@@ -33,7 +33,7 @@ make -C chip/rtl sim-attention
 echo
 echo "== 7/15  windowed-attention tile, serialized + lane-parallel, bit-exact =="
 make -C chip/rtl sim-attention-serial
-make -C chip/rtl sim-attention-lanes
+make -C chip/rtl sim-attention-lanes sim-attention-lanes-ts
 
 echo
 echo "== 8/15  RTL co-simulation on real trained weights =="

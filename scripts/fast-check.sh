@@ -24,7 +24,7 @@ $PY chip/model/perturb.py --selftest
 echo
 echo "== RTL lint + bit-exact sims =="
 make -C chip/rtl lint
-make -C chip/rtl sim sim-fp8mul sim-requant sim-attention sim-attention-serial sim-attention-lanes
+make -C chip/rtl sim sim-fp8mul sim-requant sim-attention sim-attention-serial sim-attention-lanes sim-attention-lanes-ts
 
 echo
 echo "fast checks passed."

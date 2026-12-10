@@ -54,6 +54,9 @@ real chip team produces before committing silicon.
 - [x] `chip/rtl/attention_lanes.sv`: lane-parallel microarchitecture, bit-exact on
       the same set, **22 cycles/window**, 64 shared multipliers
       (`make -C chip/rtl sim-attention-lanes`).
+- [x] `chip/rtl/attention_lanes_ts.sv`: LUT-time-shared variant — bit-exact,
+      40 cycles/window, 97,209 cells. Negative result: 8.9 % less area for 1.8×
+      the cycles, so it loses on area × time.
 - [x] Verilator testbenches: random INT8 (4.1M MACs), real trained weights
       (7.7M MACs), FP8 multiplier (65,536 exhaustive), requant (200k) — zero mismatches.
 

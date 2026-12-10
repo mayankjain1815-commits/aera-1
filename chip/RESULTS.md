@@ -441,12 +441,17 @@ done) + 8 output columns. That is 1,024 MACs in 16 MAC cycles, i.e. **73 %
 multiplier utilisation** — the softmax overhead is 27 % of the schedule.
 
 The cost of that parallelism is area: the exp and reciprocal lookups are
-combinational, so each of the 64 (`row, key`) exp evaluations and each of the 8
-reciprocals instantiates its own copy of the LUT logic. That multiplicity, not
-the multipliers, dominates the tile's standard-cell area. Time-sharing the LUTs
-across lanes (one lookup per cycle) would cut area roughly in proportion at
-+14 cycles/window; the lane-parallel form is the throughput point, and the
-serialized form is the area point.
+combinational, so the default form instantiates a copy of the LUT logic per
+(`row, key`) and per reciprocal. It is tempting to call that the area driver;
+measurement says no. `chip/rtl/attention_lanes_ts.sv` keeps the 64-multiplier
+bank but time-shares **4 exp units (16 cycles) and 2 reciprocal units (4
+cycles)**. It is bit-exact on the same 20,016 windows (0 mismatches) and takes
+**40 cycles/window**, yet it saves only **8.9 % of generic cells** (97,209 vs
+106,660) and **7.3 % of sky130 area** (0.636 vs 0.686 mm²). Area × time is **69 %
+worse** (0.636 × 40 vs 0.686 × 22). So the replicated LUTs are a ~7–9 % effect,
+not the dominant cost; the lane-parallel form remains the throughput point and
+the serialized form the area point. The earlier claim that LUT multiplicity
+dominates was wrong and this experiment retires it.
 
 ### Throughput of the attention tile
 
@@ -490,14 +495,16 @@ point for throughput.
 gemm_array:       67,416 cells, 4,097 flops
 attention_serial: 15,068 cells, 2,020 flops
 attention_lanes: 106,660 cells, 4,704 flops
+attention_lanes_ts: 97,209 cells, 4,710 flops
 ```
 
 The MAC-array flops break down as 2,048 accumulator bits + 2,048 output-register
 bits + one reset flop. The serialized attention tile's 2,020 flops are the Q/K/V
 row registers, the score/exp/weight registers and the FSM. The lane-parallel
 tile's 4,704 flops hold all eight Q rows, the 64 scores and the 64 weights; its
-cell count is 7.1× the serialized tile, almost all of it the replicated exp and
-reciprocal LUT logic described in §4.
+cell count is 7.1× the serialized tile. The LUT-time-shared variant is only
+**8.9 % smaller** (97,209 cells) for 40 instead of 22 cycles, so the replicated
+LUTs are a small part of the cost, not the driver (§4).
 
 ### 5.2 Real sky130 HD area
 
@@ -510,6 +517,7 @@ is fetched once and pinned by SHA-256.
 | `gemm_array` (8×8×32 INT8) | 55,086 | 500,251.03 | 0.500 | 112,773 (22.5 %) | 1 |
 | `attention_serial` (W=8, D=8) | 11,552 | 121,121.16 | 0.121 | 60,639 (50.1 %) | ≤1,066/window |
 | `attention_lanes` (W=8, D=8, fast map) | 83,413 | 686,372.04 | 0.686 | 147,383 (21.5 %) | 22/window |
+| `attention_lanes_ts` (4 exp + 2 inv units, fast map) | 75,398 | 636,372.83 | 0.636 | 147,963 (23.3 %) | 40/window |
 | **MAC array + serialized tile** | **66,638** | **621,372.19** | **0.621** | 173,412 (27.9 %) | |
 
 So the MAC array plus the serialized attention tile are **0.62 mm² of sky130**,
@@ -517,10 +525,14 @@ So the MAC array plus the serialized attention tile are **0.62 mm² of sky130**,
 tile is an alternative to the serialized one, not an addition: it measures
 **0.686 mm²**, 5.7× the serialized tile and only 1.4× the MAC array, 21.5 %
 sequential. Two lane tiles (1.37 mm²) deliver the 91.7 M windows/s at 1.01 GHz.
-Its row uses the reduced ABC script (`FAST=1`, `chip/synth/fast_map.abc`) because
-the default mapping did not finish in a practical time on this machine; the
-skipped `scorr`/`dc2`/`dretime`/`fraig` steps mean the default-mapped area would
-be somewhat **smaller**, so 0.686 mm² is an upper bound. The earlier "~0.03 mm²
+The LUT-time-shared variant measures 0.636 mm² but needs 40 cycles, so 1.37 mm²
+becomes 2.55 mm² (four tiles) for the same throughput: sharing LUTs is 86 % worse
+in silicon. Both lane rows use the reduced ABC script (`FAST=1`,
+`chip/synth/fast_map.abc`) because the default mapping did not finish in a
+practical time on this machine; the skipped
+`scorr`/`dc2`/`dretime`/`fraig` steps mean the default-mapped area would be
+somewhat **smaller**, so 0.686 and 0.636 mm² are upper bounds. The earlier
+"~0.03 mm²
 in 5 nm" figure was a first-order guess and is retired: a 130 nm number is what
 the tools here can actually produce, and it is large because 4,096 accumulator
 flops dominate and sky130 cells are ~30–50× the area of a 5 nm cell. A 5 nm area

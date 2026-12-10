@@ -63,8 +63,10 @@ Legend: ✅ done · ⏳ waiting on you/hardware · ⬜ not started
   fixed a real rounding bug (dropped sticky bit, 660/65,536 one-ULP errors)
 - ✅ RTL `requant` bit-exact (200k values); **found and fixed a real overflow bug**
 - ✅ Yosys synthesis: **67,416 cells** (MAC array) + **15,068 cells** (serialized
-  attention tile) + **106,660 cells** (lane-parallel tile), 0 problems; the
-  lane-parallel tile runs **22 cycles/window**, 48× faster than serialized
+  attention tile) + **106,660 cells** (lane-parallel tile) + **97,209 cells**
+  (LUT-time-shared), 0 problems; lane-parallel runs **22 cycles/window**, 48×
+  faster than serialized; time-sharing LUTs saves only 8.9 % for 40 cycles, so
+  it loses on area×time (recorded as a negative result)
 - ✅ 16-QAM generality: same QPSK-trained checkpoint holds **+0.6–1.1 dB**
   (max-log ML demapper), confirming it learned channel structure
 - ✅ 64-QAM: **+0.4–0.8 dB** on the trained pilot pattern (same checkpoint)

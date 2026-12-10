@@ -384,14 +384,18 @@ certificate.
 
 Synthesis (Yosys, generic cells): **67,416 cells** for the MAC array and
 **15,068 cells** for the serialized attention tile, with 4,097 + 2,020 flops and
-0 problems. The lane-parallel tile is **106,660 cells / 4,704 flops**; its 7.1×
-cell count over the serialized form is the replicated exp/reciprocal LUT logic,
-not the multipliers. Mapped onto sky130 HD the MAC array and serialized tile
-measure **500,251 µm² + 121,121 µm² = 0.621 mm²**, 27.9 % of it sequential, and
-the lane-parallel tile measures **686,372 µm² = 0.686 mm²** (83,413 cells, 21.5 %
-sequential). The lane tile's area uses the reduced ABC script (`FAST=1`) because
-the default mapping did not finish in practical time, so it is an upper bound.
-Those areas are measured with `stat -liberty`; Fmax and power are not, because no
+0 problems. The lane-parallel tile is **106,660 cells / 4,704 flops**, 7.1× the
+serialized form; the LUT-time-shared variant is **97,209 cells / 4,710 flops**.
+That second number matters: sharing exp and reciprocal logic saves only 8.9 % of
+cells for 40 instead of 22 cycles, so replicated LUTs are a minor cost, not the
+area driver. Mapped onto sky130 HD the MAC array and serialized tile measure
+**500,251 µm² + 121,121 µm² = 0.621 mm²**, 27.9 % of it sequential; the
+lane-parallel tile measures **686,372 µm² = 0.686 mm²** (83,413 cells, 21.5 %
+sequential) and the time-shared variant **636,372 µm² = 0.636 mm²** (75,398
+cells, 23.3 % sequential). Both lane rows use the reduced ABC script (`FAST=1`)
+because the default mapping did not finish in practical time, so they are upper
+bounds; area × time is 69 % worse for the time-shared tile. Those areas are
+measured with `stat -liberty`; Fmax and power are not, because no
 OpenSTA/OpenLane flow is installed here. No 5 nm area is claimed.
 
 ## 7. Threats to validity
