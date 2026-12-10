@@ -1,5 +1,7 @@
 VERILATOR ?= verilator
-PY        := $(shell test -x ../../.venv/bin/python && echo ../../.venv/bin/python || echo python3)
+# Absolute interpreter path: recipes cd into ../bittrue, and CI has no .venv.
+# Never run abspath on a bare command name like python3 - that makes a path.
+PY        := $(shell test -x ../../.venv/bin/python && echo $(abspath ../../.venv/bin/python) || command -v python3)
 OG        := obj_gemm
 OC        := obj_cosim
 OQ        := obj_requant
@@ -30,7 +32,7 @@ cosim: $(OC)/Vgemm_array cosim_vectors.bin
 	./$(OC)/Vgemm_array ../bittrue/cosim_vectors.bin
 
 cosim_vectors.bin: ../bittrue/cosim.py
-	cd ../bittrue && $(abspath $(PY)) cosim.py
+	cd ../bittrue && $(PY) cosim.py
 
 # --- FP8 E4M3 multiplier, exhaustive ---------------------------------------
 $(OF)/Vfp8_mul: fp8_mul.sv tb_fp8_mul.cpp
@@ -41,7 +43,7 @@ sim-fp8mul: $(OF)/Vfp8_mul fp8_mul_vectors.bin
 	./$(OF)/Vfp8_mul fp8_mul_vectors.bin
 
 fp8_mul_vectors.bin: ../bittrue/gen_fp8_mul_vectors.py ../bittrue/fp8.py
-	cd ../bittrue && $(abspath $(PY)) gen_fp8_mul_vectors.py
+	cd ../bittrue && $(PY) gen_fp8_mul_vectors.py
 
 # --- windowed attention head, bit-exact --------------------------------------
 $(OA)/Vattention_head: attention_head.sv exp_lut.svh inv_lut.svh tb_attention.cpp
@@ -52,7 +54,7 @@ sim-attention: $(OA)/Vattention_head attention_vectors.bin
 	./$(OA)/Vattention_head attention_vectors.bin
 
 attention_vectors.bin: ../bittrue/attention.py
-	cd ../bittrue && $(abspath $(PY)) attention.py --gen 20000 $(abspath ../rtl/attention_vectors.bin)
+	cd ../bittrue && $(PY) attention.py --gen 20000 $(abspath ../rtl/attention_vectors.bin)
 
 # --- serialized attention tile, bit-exact -----------------------------------
 $(OS)/Vattention_serial: attention_serial.sv exp_lut.svh inv_lut.svh tb_attention_serial.cpp
@@ -79,10 +81,10 @@ sim-attention-lanes-ts: $(OT)/Vattention_lanes_ts attention_vectors.bin
 	./$(OT)/Vattention_lanes_ts attention_vectors.bin
 
 exp_lut.svh: ../bittrue/attention.py
-	cd ../bittrue && $(abspath $(PY)) attention.py --emit-lut $(abspath exp_lut.svh)
+	cd ../bittrue && $(PY) attention.py --emit-lut $(abspath exp_lut.svh)
 
 inv_lut.svh: ../bittrue/attention.py
-	cd ../bittrue && $(abspath $(PY)) attention.py --emit-inv-lut $(abspath inv_lut.svh)
+	cd ../bittrue && $(PY) attention.py --emit-inv-lut $(abspath inv_lut.svh)
 
 # --- requant ----------------------------------------------------------------
 $(OQ)/Vrequant: requant.sv tb_requant.cpp
