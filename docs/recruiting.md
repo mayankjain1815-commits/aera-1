@@ -9,7 +9,7 @@ keep the tracker in `notes/candidates.csv` (gitignored).
 | Stage | What happens | Target | Your time |
 |---|---|---|---|
 | 0. Post | LinkedIn + 1–2 relevant Discord/Slack/college groups | day 0 | 30 min |
-| 1. Inbox triage | Sort DMs into A / B / no using the 4-line format | days 0–7 | 10 min/day |
+| 1. Inbox triage | Sort email/DMs into A / B / no using the 4-line format | days 0–7 | 10 min/day |
 | 2. 20-min call | Role fit, one artefact walk-through, availability | days 2–9 | 20 min each |
 | 3. Scoped task | 4 h, role-specific, reviewed as a PR | days 3–10 | 45 min review |
 | 4. Decision | Hire / hold / decline, same rubric for everyone | day 10 | 30 min |
@@ -136,7 +136,10 @@ the repo.
   possible, take RTL/verification.
 - **No task, no offer**, regardless of CV or referral.
 - **Two-week trial is mutual.** Say so explicitly; it protects both sides.
-- **Do not promise pay, equity, NVIDIA affiliation, or tape-out.** The honest
-  offer is co-authorship, a public artefact, and a reference for shipped work.
+- **The project is unpaid by design.** Never imply future pay, equity,
+  NVIDIA affiliation, or tape-out. If someone needs income, decline early and
+  kindly; the honest offer is co-authorship, a public artefact and a reference.
+- **Application channel is email** (`mayankjain1815@gmail.com`, subject
+  `AERA-1 — <role>`). Keep candidate data out of the public repo.
 - If a candidate is excellent but the role is full, keep them as a reviewer
   (`aera-read`) rather than inventing a title.

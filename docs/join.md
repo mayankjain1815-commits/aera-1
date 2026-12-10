@@ -1,7 +1,8 @@
 # Join AERA-1 — an open, evidence-first 6G PHY tile
 
-**Status: recruiting 2–3 collaborators (RTL/verification first). Remote, async,
-5–8 h/week for 12 weeks.**
+**Status: recruiting 2–3 volunteer collaborators (RTL/verification first).
+Remote, async, 5–8 h/week for 12 weeks. No salary — this is a knowledge-sharing
+collaboration.**
 
 AERA-1 is an independent, student-led project building an **AI-native 6G PHY
 receive tile**: a learned channel estimator and windowed-attention receiver taken
@@ -64,29 +65,43 @@ link to a command. Good entry point if you want a visible writing credit.
 - **12-week initial commitment**, then we decide together. You own one area and
   one backlog item at a time.
 
+## Terms — read this before applying
+
+- **Volunteer, unpaid.** No salary, stipend, equity or "we'll pay when funded".
+  Do not apply if you need income from this. The 4-hour trial task is also
+  unpaid.
+- **What it is:** a knowledge-sharing collaboration. You learn by shipping real
+  RTL/model work, you teach what you know in reviews and notes, and we all get
+  a public artefact and a paper credit.
+- **What it is not:** a course, a bootcamp, a certificate mill, or a title. We
+  do not hand out "team lead" roles for showing up. Everyone owns work and
+  reviews other people's work.
+
 ## What you get
 
-- Named **co-authorship** on the write-up and a public, verifiable artefact
-  (commits, RTL, measured numbers) you can show in interviews.
+- Named **co-authorship** on the write-up for a substantive contribution.
+- A public, verifiable artefact (commits, RTL, measured numbers) you can show
+  in interviews.
 - A reference letter from the lead for work that ships.
-- This is an early-stage, **credit-first** project: there is no salary
-  guarantee. If sponsorship or funding lands, paid scope will be stated in
-  writing *before* work starts — never implied.
+- Direct feedback on your RTL/model/PD work from someone who has shipped the
+  rest of the tile — knowledge shared both ways.
 
-## How to apply
+## How to apply — email
 
-Send a DM or email with **four lines** (no CV needed):
+Send an email to **mayankjain1815@gmail.com** with subject
+**`AERA-1 — <role>`** and **four lines** (no CV needed):
 
 1. Role you want (1–4 above).
 2. One thing you built and the command/link that proves it.
 3. Hours per week and timezone.
 4. The date you can start.
 
-Shortlisted applicants get a **paid-nothing, 4-hour scoped task** matching the
-role. We review the PR together; both sides can walk away after it. Then a
-two-week mutual trial.
+Shortlisted applicants get the **unpaid 4-hour scoped task** matching the role.
+We review the PR together; both sides can walk away after it. Then a two-week
+mutual trial.
 
 **Timeline:** applications close **7 days** after the post; first decisions
 within **10 days**; start within **2 weeks**.
 
-Contact: `mayankjain1815@gmail.com` · GitHub `mayankjain1815-commits/aera-1`
+Contact: **mayankjain1815@gmail.com** · GitHub
+`mayankjain1815-commits/aera-1`
