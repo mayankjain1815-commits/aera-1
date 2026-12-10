@@ -1,9 +1,13 @@
 # LinkedIn / group post copy
 
 Post the long version with the repo link in the first comment (LinkedIn
-downranks posts with links in the body). Attach one image: the attention-tile
-schedule or the sky130 area table from `chip/RESULTS.md`. Public role page:
-`docs/join.md`. Applications go to **mayankjain1815@gmail.com**.
+downranks posts with links in the body). **Attach the card**
+`docs/assets/aera-1-recruiting.png` (2400×1254; a 1200×627 copy is
+`aera-1-recruiting-1200x627.png`). Public role page: `docs/join.md`.
+Applications go to **mayankjain1815@gmail.com**.
+
+**Eligibility: only people selected for the NVIDIA 6G Developer Program.** State
+it in the post body, not only in the comments.
 
 ---
 
@@ -16,6 +20,10 @@ know**.
 This is a **volunteer, knowledge-sharing collaboration. There is no salary, no
 stipend and no equity.** If you need a paid role, this is not it, and I would
 rather say that upfront.
+
+This round is open **only to people who were selected for the NVIDIA 6G
+Developer Program**. That is the one hard filter: we start from the same tools
+and the same intent.
 
 What makes it worth your time is the work itself. The repo already has:
 
@@ -49,7 +57,8 @@ task before either of us commits.
 
 To apply, email **mayankjain1815@gmail.com** with subject
 **`AERA-1 — <role>`** and four lines: role, one thing you built + the
-command/link that proves it, hours/week, and start date. I reply within 24 h.
+command/link that proves it, hours/week, and start date — plus a line confirming
+you were selected for the NVIDIA 6G Developer Program. I reply within 24 h.
 
 Independent project using NVIDIA Aerial/NGC and open PDKs — not an NVIDIA role.
 
@@ -64,12 +73,14 @@ estimation → bit-exact RTL → measured sky130 area. 1.28 M RTL outputs, 0
 mismatches; attention tile at 22 cycles/window.
 
 Recruiting **volunteer** collaborators — RTL/verification (priority), PD/infra
-(OpenLane/OpenSTA), part-time ML/PHY. **No salary or stipend**; the trade is
+(OpenLane/OpenSTA), part-time ML/PHY. Open only to people selected for the
+**NVIDIA 6G Developer Program**. **No salary or stipend**; the trade is
 knowledge-sharing, co-authorship and a public artefact. 5–8 h/week, remote, 12
 weeks.
 
 Email **mayankjain1815@gmail.com**, subject `AERA-1 — <role>`, with: role, one
-thing you built + proof, hours/week, start date. Details in comments.
+thing you built + proof, hours/week, start date, and NVIDIA 6G Developer Program
+selection. Details in comments.
 
 #6G #RTL #ASIC #OpenSource
 
@@ -81,6 +92,7 @@ Role details, evidence and terms:
 <https://github.com/mayankjain1815-commits/aera-1/blob/main/docs/join.md>
 
 Applications: **mayankjain1815@gmail.com** — subject `AERA-1 — <role>`.
+Open only to people selected for the NVIDIA 6G Developer Program.
 
 Happy to answer technical questions in the comments — especially "which number
 would you not trust yet?" That is the conversation I want.
@@ -91,6 +103,7 @@ would you not trust yet?" That is the conversation I want.
 
 - Replace the GitHub URL with the real public repo URL; confirm `docs/join.md`
   is on `main` and the repo is public.
+- Attach the card; it already states the eligibility in the footer.
 - Keep the "volunteer, no salary" line in the body, not buried. It filters the
   wrong applicants and protects you from "you never said it was unpaid"
   conversations later.

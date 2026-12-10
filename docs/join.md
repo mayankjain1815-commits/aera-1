@@ -1,8 +1,8 @@
 # Join AERA-1 — an open, evidence-first 6G PHY tile
 
-**Status: recruiting 2–3 volunteer collaborators (RTL/verification first).
-Remote, async, 5–8 h/week for 12 weeks. No salary — this is a knowledge-sharing
-collaboration.**
+**Status: recruiting 2–3 volunteer collaborators (RTL/verification first), open
+only to people selected for the NVIDIA 6G Developer Program. Remote, async,
+5–8 h/week for 12 weeks. No salary — this is a knowledge-sharing collaboration.**
 
 AERA-1 is an independent, student-led project building an **AI-native 6G PHY
 receive tile**: a learned channel estimator and windowed-attention receiver taken
@@ -23,6 +23,16 @@ week, every number reproducible by a command.
 
 > Independent project. Uses NVIDIA Aerial / NGC and open PDKs; it is **not** an
 > NVIDIA product or an NVIDIA employment offer.
+
+## Eligibility
+
+You must have been **selected for the NVIDIA 6G Developer Program**. This
+recruiting round is only for that cohort, so we start from a shared baseline of
+tools, access and intent. Say so in your application; a screenshot or the
+selection email is enough. Do not send account IDs, keys or any credential.
+
+If you were not selected, the repo and all results stay public — you are welcome
+to learn from it, but this team round is closed.
 
 ## Who we need (in priority order)
 
@@ -95,6 +105,8 @@ Send an email to **mayankjain1815@gmail.com** with subject
 2. One thing you built and the command/link that proves it.
 3. Hours per week and timezone.
 4. The date you can start.
+5. Confirmation that you were selected for the NVIDIA 6G Developer Program
+   (screenshot or selection email; no IDs or keys).
 
 Shortlisted applicants get the **unpaid 4-hour scoped task** matching the role.
 We review the PR together; both sides can walk away after it. Then a two-week

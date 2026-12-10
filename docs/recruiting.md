@@ -4,12 +4,19 @@ Public-facing description: `docs/join.md`. Post copy: `docs/linkedin-post.md`.
 This file is the funnel, rubric and templates. Do not commit candidate data:
 keep the tracker in `notes/candidates.csv` (gitignored).
 
+## Hard gate: NVIDIA 6G Developer Program
+
+This round is only for people **selected for the NVIDIA 6G Developer Program**.
+Ask for a screenshot or the selection email; never ask for account IDs, API keys
+or credentials. Someone who cannot confirm selection gets a polite decline, even
+if their task would have been strong. Keep the confirmation out of the repo.
+
 ## Funnel and time budget
 
 | Stage | What happens | Target | Your time |
 |---|---|---|---|
 | 0. Post | LinkedIn + 1–2 relevant Discord/Slack/college groups | day 0 | 30 min |
-| 1. Inbox triage | Sort email/DMs into A / B / no using the 4-line format | days 0–7 | 10 min/day |
+| 1. Inbox triage | Check program selection, then sort into A / B / no using the 4-line format | days 0–7 | 10 min/day |
 | 2. 20-min call | Role fit, one artefact walk-through, availability | days 2–9 | 20 min each |
 | 3. Scoped task | 4 h, role-specific, reviewed as a PR | days 3–10 | 45 min review |
 | 4. Decision | Hire / hold / decline, same rubric for everyone | day 10 | 30 min |
