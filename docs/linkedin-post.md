@@ -1,5 +1,11 @@
 # LinkedIn / group post copy
 
+**Paste-ready plain text: `docs/linkedin-post.txt` (2,534 chars, under LinkedIn's
+3,000 limit) and `docs/linkedin-comment.txt` for the first comment.** LinkedIn
+does not render Markdown, so `**bold**` would appear as literal asterisks — the
+`.txt` files are ASCII, no asterisks, no headings. The `.md` versions below are
+the reference copy and keep emphasis for reading.
+
 Post the long version with the repo link in the first comment (LinkedIn
 downranks posts with links in the body). **Attach the poster**
 `docs/assets/aera-1-recruiting.png` (2400×1254; the exact LinkedIn size is

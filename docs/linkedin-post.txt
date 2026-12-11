@@ -1,0 +1,36 @@
+I'm building AERA-1, an open AI-native 6G PHY receive tile — and I'm looking for 2–3 people who want to learn by building and share what they know.
+
+Volunteer, knowledge-sharing collaboration. No salary, no stipend, no equity. If you need a paid role, this is not it, and I'd rather say that up front.
+
+This round is open only to people who were selected for the NVIDIA 6G Developer Program. That's the one hard filter: we start from the same tools and the same intent.
+
+The work is already real. The repo has:
+
+• a learned channel estimator that beats LS+MMSE by +0.73 to +1.87 dB in a link-level OFDM model, negative results included
+• bit-exact RTL for the MAC array, FP8 multiplier and three attention tiles — 1.28 M outputs, 0 mismatches against the PyTorch reference
+• a lane-parallel attention tile at 22 cycles/window and measured sky130 area: 0.686 mm², 106,660 cells, from a one-command flow
+• CI that reruns the evidence on every push
+
+I need:
+
+1. RTL / verification (priority). SystemVerilog, Verilator, bit-exact co-sim, assertions. You'll widen the attention datapath and keep it honest.
+2. Physical design / infra. OpenLane/OpenSTA in Docker, CI, a reproducible GPU host. Turn projected Fmax/power into measured numbers.
+3. ML / PHY research (part-time). PyTorch + DSP, better baselines, Doppler and coded-BER sweeps.
+
+What you get: named co-authorship for substantive work, a public artefact you can show in interviews, a reference letter, and line-by-line review from someone who built the rest of the tile. You teach what you know in reviews and notes; I teach what I know. That's the trade.
+
+Not looking for: CV collectors, title seekers, or people who want a certificate for showing up. The trial task is real work, and it's unpaid.
+
+5–8 h/week, remote, async, 12 weeks.
+
+How selection works, so nobody is surprised:
+4-line email → 20-min call → 4-hour scoped task, reviewed as a PR → two-week mutual trial.
+No task, no offer. The task is unpaid, like the work.
+
+Stack you'd touch: SystemVerilog · Verilator · Yosys/ABC · sky130 HD · PyTorch · NumPy · Make · GitHub Actions
+
+To apply: email mayankjain1815@gmail.com with subject "AERA-1 — <role>" and four lines — role, one thing you built plus the command or link that proves it, hours/week, start date — plus a line confirming you were selected for the NVIDIA 6G Developer Program. I reply within 24 h.
+
+Independent project using NVIDIA Aerial/NGC and open PDKs — not an NVIDIA role.
+
+#6G #RTL #SystemVerilog #ASIC #OpenSource #Wireless #DSP #PhysicalDesign #AI
