@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AERA-1 datasheet</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#efece3}
+  #card{position:relative;width:1200px;height:627px;overflow:hidden;
+    background:#efece3;color:#14110d;
+    font-family:"Helvetica Neue","Segoe UI",Arial,sans-serif;padding:0}
+  .band{background:#14110d;color:#efece3;padding:14px 40px 12px;
+    display:flex;justify-content:space-between;align-items:baseline}
+  .band .n{font-size:26px;font-weight:800;letter-spacing:7px}
+  .band .t{font-family:Menlo,monospace;font-size:9.2px;letter-spacing:1.5px;
+    text-align:right;line-height:1.6;opacity:.82}
+  .body{padding:18px 40px 0;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  .col h2{font-family:Menlo,monospace;font-size:9px;letter-spacing:2.2px;
+    color:#d2380d;text-transform:uppercase;border-bottom:1px solid #14110d;
+    padding-bottom:5px;margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-family:Menlo,monospace;
+    font-size:9.8px;margin-bottom:14px}
+  td{padding:4.2px 0;border-bottom:1px solid #c9c2b2;vertical-align:baseline}
+  td.k{color:#6f695d;width:52%}
+  td.v{text-align:right;font-weight:bold}
+  .note{font-family:Menlo,monospace;font-size:8.6px;color:#8d867a;line-height:1.5}
+  .big{font-size:56px;font-weight:800;letter-spacing:-2.5px;line-height:.9;
+    color:#d2380d}
+  .sub{font-size:12px;line-height:1.4;color:#3b352c;margin-top:8px}
+  .sub b{color:#14110d}
+  .strip{margin-top:10px}
+  .stack{margin-top:10px;font-family:Menlo,monospace;font-size:9px;
+    line-height:1.6;color:#3b352c;max-width:560px}
+  .stack b{color:#d2380d;letter-spacing:1.4px}
+  .stages{margin-top:7px;font-family:Menlo,monospace;font-size:8.4px;
+    line-height:1.6;color:#6f695d;max-width:560px;letter-spacing:.6px}
+  .stages b{color:#14110d;font-weight:bold}
+  .foot{position:absolute;left:40px;right:40px;bottom:14px;
+    border-top:2px solid #14110d;padding-top:8px;display:flex;
+    justify-content:space-between;align-items:flex-end;gap:16px}
+  .tags{font-family:Menlo,monospace;font-size:9.4px;color:#d2380d;
+    letter-spacing:.8px;line-height:1.55;max-width:640px}
+  .cta{text-align:right;font-family:Menlo,monospace;font-size:9.4px;
+    line-height:1.55;color:#3b352c;white-space:nowrap}
+  .cta b{color:#14110d;font-size:11.5px}
+  .disc{position:absolute;left:40px;bottom:2px;font-family:Menlo,monospace;
+    font-size:7.6px;color:#8d867a}
+  .kv{display:flex;gap:22px;margin:2px 0 12px}
+  .kv div{flex:1}
+  .kv .l{font-family:Menlo,monospace;font-size:8px;letter-spacing:1.3px;
+    color:#6f695d;margin-bottom:2px}
+  .kv .x{font-size:15px;font-weight:700;letter-spacing:-.2px}
+</style></head><body>
+<div id="card">
+  <div class="band">
+    <div class="n">AERA-1</div>
+    <div class="t">AI-NATIVE 6G PHY RECEIVE TILE<br>MODEL → BIT-EXACT RTL → MEASURED AREA</div>
+  </div>
+
+  <div class="body">
+    <div class="col">
+      <h2>Measured result</h2>
+      <div class="big">+1.87 dB</div>
+      <div class="sub">BER gain over LS+MMSE at 20 dB, 150 independent channel
+      realisations, QPSK link-level OFDM. <b>+0.73 dB at 0 dB</b>; gate met from
+      10 dB upward.</div>
+      <div class="strip"><svg width="544" height="322" viewBox="0 0 544 322" xmlns="http://www.w3.org/2000/svg" font-family="Menlo, monospace"><line x1="52" y1="261.6" x2="530" y2="261.6" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="265.0" font-size="9.5" fill="#6f695d" text-anchor="end">0.015</text><line x1="52" y1="210.5" x2="530" y2="210.5" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="213.9" font-size="9.5" fill="#6f695d" text-anchor="end">0.03</text><line x1="52" y1="121.8" x2="530" y2="121.8" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="125.2" font-size="9.5" fill="#6f695d" text-anchor="end">0.10</text><line x1="52" y1="40.8" x2="530" y2="40.8" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="44.2" font-size="9.5" fill="#6f695d" text-anchor="end">0.30</text><line x1="52.0" y1="278" x2="52.0" y2="283" stroke="#6f695d" stroke-width="0.8"/><text x="52.0" y="296" font-size="9.5" fill="#6f695d" text-anchor="middle">0</text><line x1="171.5" y1="278" x2="171.5" y2="283" stroke="#6f695d" stroke-width="0.8"/><text x="171.5" y="296" font-size="9.5" fill="#6f695d" text-anchor="middle">5</text><line x1="291.0" y1="278" x2="291.0" y2="283" stroke="#6f695d" stroke-width="0.8"/><text x="291.0" y="296" font-size="9.5" fill="#6f695d" text-anchor="middle">10</text><line x1="410.5" y1="278" x2="410.5" y2="283" stroke="#6f695d" stroke-width="0.8"/><text x="410.5" y="296" font-size="9.5" fill="#6f695d" text-anchor="middle">15</text><line x1="530.0" y1="278" x2="530.0" y2="283" stroke="#6f695d" stroke-width="0.8"/><text x="530.0" y="296" font-size="9.5" fill="#6f695d" text-anchor="middle">20</text><text x="291" y="316" font-size="9.5" fill="#6f695d" text-anchor="middle" letter-spacing="1.4">SNR · dB</text><text x="12" y="24" font-size="9.5" fill="#6f695d" letter-spacing="1.2">BER</text><line x1="530.0" y1="258.2" x2="485.3" y2="258.2" stroke="#d2380d" stroke-width="0.9" stroke-dasharray="3 3" stroke-opacity="0.85"/><path d="M486.3 258.2 l6 -3.4 v6.8 z" fill="#d2380d"/><text x="479.3" y="249.2" font-size="10.5" fill="#d2380d" text-anchor="end" font-weight="bold">+1.87 dB</text><polyline points="52.0,40.5 171.5,87.6 291.0,136.0 410.5,192.7 530.0,240.4" fill="none" stroke="#6f695d" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="5 4"/><polyline points="52.0,47.4 171.5,97.0 291.0,148.5 410.5,209.0 530.0,258.2" fill="none" stroke="#d2380d" stroke-width="2.4" stroke-linejoin="round"/><circle cx="52.0" cy="47.4" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="171.5" cy="97.0" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="291.0" cy="148.5" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="410.5" cy="209.0" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="530.0" cy="258.2" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><line x1="60" y1="20" x2="82" y2="20" stroke="#6f695d" stroke-width="1.9" stroke-dasharray="5 4"/><text x="88" y="23.4" font-size="9.8" fill="#6f695d">LS+MMSE</text><line x1="60" y1="35" x2="82" y2="35" stroke="#d2380d" stroke-width="2.4"/><text x="88" y="38.4" font-size="9.8" fill="#d2380d" font-weight="bold">AERA-1 neural</text></svg></div>
+      <div class="note">±1 s.e. bands are smaller than the markers.</div>
+    </div>
+
+    <div class="col">
+      <h2>Evidence</h2>
+      <table>
+        <tr><td class="k">RTL ↔ PyTorch co-simulation</td><td class="v">1,281,024 outputs</td></tr>
+        <tr><td class="k">mismatches</td><td class="v">0</td></tr>
+        <tr><td class="k">attention tile, lane-parallel</td><td class="v">22 cycles / window</td></tr>
+        <tr><td class="k">sky130 HD area (fast map)</td><td class="v">0.686 mm²</td></tr>
+        <tr><td class="k">generic cells / flops</td><td class="v">106,660 / 4,704</td></tr>
+        <tr><td class="k">LUT time-sharing variant</td><td class="v">rejected (see below)</td></tr>
+      </table>
+      <h2>Negative result, kept</h2>
+      <div class="note">Time-sharing the exp/reciprocal LUTs saved <b>8.9 %</b>
+      area for <b>1.8×</b> the cycles — 40 vs 22 — and needs 4 tiles instead of 2
+      at the target throughput. Area × time is <b>69 % worse</b>. Reported as a
+      loss, and the earlier “LUTs dominate area” claim is retired.</div>
+      <h2 style="margin-top:12px">Schedule</h2>
+      <div class="strip"><svg width="544" height="40" viewBox="0 0 544 40" xmlns="http://www.w3.org/2000/svg" font-family="Menlo, monospace"><rect x="0.0" y="0" width="21.9" height="12" fill="#14110d" opacity="0.92"/><rect x="24.9" y="0" width="21.9" height="12" fill="#14110d" opacity="0.72"/><rect x="49.7" y="0" width="21.9" height="12" fill="#14110d" opacity="0.72"/><rect x="74.6" y="0" width="21.9" height="12" fill="#14110d" opacity="0.72"/><rect x="99.5" y="0" width="21.9" height="12" fill="#14110d" opacity="0.72"/><rect x="124.3" y="0" width="21.9" height="12" fill="#14110d" opacity="0.72"/><rect x="149.2" y="0" width="21.9" height="12" fill="#14110d" opacity="0.72"/><rect x="174.0" y="0" width="21.9" height="12" fill="#14110d" opacity="0.72"/><text x="98.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">SCORE</text><text x="98.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">8</text><rect x="198.9" y="0" width="21.9" height="12" fill="#d2380d" opacity="0.92"/><rect x="223.8" y="0" width="21.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="248.6" y="0" width="21.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="273.5" y="0" width="21.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="298.4" y="0" width="21.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="323.2" y="0" width="21.9" height="12" fill="#d2380d" opacity="0.72"/><text x="272.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">SOFTMAX</text><text x="272.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">6</text><rect x="348.1" y="0" width="21.9" height="12" fill="#6f695d" opacity="0.92"/><rect x="373.0" y="0" width="21.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="397.8" y="0" width="21.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="422.7" y="0" width="21.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="447.5" y="0" width="21.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="472.4" y="0" width="21.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="497.3" y="0" width="21.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="522.1" y="0" width="21.9" height="12" fill="#6f695d" opacity="0.72"/><text x="446.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">OUTPUT</text><text x="446.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">8</text></svg></div>
+      <div class="kv" style="margin-top:8px">
+        <div><div class="l">ROLES</div><div class="x">RTL / VERIF first</div></div>
+        <div><div class="l">COMMITMENT</div><div class="x">5–8 h/wk · 12 wks</div></div>
+        <div><div class="l">TERMS</div><div class="x">volunteer</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="tags">#6G  #RTL  #SystemVerilog  #ASIC  #OpenSource  #PhysicalDesign  #DSP  #AI  #Wireless<br>
+      <span style="color:#3b352c">STACK &nbsp;SystemVerilog · Verilator · Yosys · ABC · sky130 HD · PyTorch · NumPy · Python · Make · GitHub Actions</span></div>
+    <div class="cta">apply by email — 4 lines<br><b>mayankjain1815@gmail.com</b><br>
+      subject: AERA-1 — &lt;role&gt; · NVIDIA 6G Developer Program members only</div>
+  </div>
+  <div class="disc">Independent project using NVIDIA Aerial / NGC and open PDKs. Not an NVIDIA role, not an employment offer.</div>
+</div>
+</body></html>

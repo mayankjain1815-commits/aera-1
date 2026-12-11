@@ -1,22 +1,25 @@
 # LinkedIn / group post copy
 
 Post the long version with the repo link in the first comment (LinkedIn
-downranks posts with links in the body). **Attach the 3D card**
+downranks posts with links in the body). **Attach the poster**
 `docs/assets/aera-1-recruiting.png` (2400×1254; the exact LinkedIn size is
-`aera-1-recruiting-1200x627.png`). A flat variant is kept as
-`aera-1-recruiting-flat*.png`. Public role page: `docs/join.md`.
-Applications go to **mayankjain1815@gmail.com**.
+`aera-1-recruiting-1200x627.png`). A denser datasheet variant is
+`aera-1-recruiting-datasheet*.png`; the older 3D and flat cards are kept as
+`-3d*` and `-flat*` alternates. Public role page: `docs/join.md`. Applications
+go to **mayankjain1815@gmail.com**.
 
-The card is CSS 3D + inline SVG, not an AI-generated image, so the numbers are
-exact. Source: `docs/assets/aera-1-recruiting-card.html`. Re-render after an
-edit:
+The card is print-style HTML/SVG — paper, ink, one accent — and every figure on
+it is plotted from `aera-1-ber.csv`, which is transcribed from the measured
+table in `chip/RESULTS.md`. No image model touches the numbers. Source:
+`docs/assets/gen-cards.py` (writes both variants), render:
 
 ```sh
+python3 docs/assets/gen-cards.py
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --disable-gpu --hide-scrollbars \
   --force-device-scale-factor=2 --window-size=1200,627 \
   --screenshot=docs/assets/aera-1-recruiting.png \
-  "file://$PWD/docs/assets/aera-1-recruiting-card.html"
+  "file://$PWD/docs/assets/aera-1-card-poster.html"
 ```
 
 **Eligibility: only people selected for the NVIDIA 6G Developer Program.** State
@@ -67,6 +70,14 @@ a certificate for showing up. The trial task is real work, and it is unpaid.
 
 **5–8 h/week, remote, async, 12 weeks.** Shortlisted people get a scoped 4-hour
 task before either of us commits.
+
+How selection works, so nobody is surprised:
+
+**4-line email → 20-min call → 4-hour scoped task, reviewed as a PR → two-week
+mutual trial.** No task, no offer. The task is unpaid, like the work.
+
+Stack you would touch: **SystemVerilog · Verilator · Yosys/ABC · sky130 HD ·
+PyTorch · NumPy · Make · GitHub Actions.**
 
 To apply, email **mayankjain1815@gmail.com** with subject
 **`AERA-1 — <role>`** and four lines: role, one thing you built + the

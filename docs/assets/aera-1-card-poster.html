@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AERA-1 poster</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#efece3}
+  #card{position:relative;width:1200px;height:627px;overflow:hidden;
+    background:#efece3;color:#14110d;
+    font-family:"Helvetica Neue","Segoe UI",Arial,sans-serif;
+    padding:44px 56px 0}
+  #card::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(#c9c2b2 0.9px, transparent 0.9px);
+    background-size:11px 11px;opacity:.5}
+  .top{position:relative;display:flex;justify-content:space-between;
+    align-items:baseline;border-bottom:2px solid #14110d;padding-bottom:9px}
+  .brand{font-size:21px;font-weight:800;letter-spacing:4.5px}
+  .meta{font-family:Menlo,monospace;font-size:10px;letter-spacing:1.6px;
+    color:#6f695d;text-transform:uppercase}
+  .grid{position:relative;display:grid;grid-template-columns:600px 1fr;
+    gap:0;margin-top:26px}
+  .left{padding-right:34px;border-right:1px solid #c9c2b2}
+  h1{font-size:104px;line-height:.86;letter-spacing:-4.5px;font-weight:800;
+    color:#d2380d}
+  .h1b{font-size:104px;line-height:.86;letter-spacing:-4.5px;font-weight:800;
+    color:#d2380d}
+  .kicker{margin-top:14px;font-size:22px;line-height:1.22;font-weight:600;
+    color:#14110d;max-width:520px;letter-spacing:-.3px}
+  .kicker span{color:#6f695d;font-weight:400}
+  .claim{margin-top:10px;font-size:13.5px;line-height:1.4;max-width:520px;
+    color:#3b352c}
+  .claim b{color:#14110d}
+  table{margin-top:22px;width:100%;border-collapse:collapse;
+    font-family:Menlo,monospace;font-size:10.5px}
+  td{padding:6px 0;border-bottom:1px solid #c9c2b2;vertical-align:baseline}
+  td.k{color:#6f695d;letter-spacing:.6px;width:46%}
+  td.v{text-align:right;font-weight:bold;font-size:11.5px}
+  .right{padding-left:30px}
+  .cap{font-family:Menlo,monospace;font-size:9.6px;color:#6f695d;
+    letter-spacing:.7px;line-height:1.45;margin-top:6px}
+  .roles{margin-top:14px;font-family:Menlo,monospace;font-size:10px;
+    letter-spacing:1.3px;color:#14110d}
+  .roles b{color:#d2380d}
+  .stack{margin-top:10px;font-family:Menlo,monospace;font-size:9px;
+    line-height:1.6;color:#3b352c;max-width:560px}
+  .stack b{color:#d2380d;letter-spacing:1.4px}
+  .stages{margin-top:7px;font-family:Menlo,monospace;font-size:8.4px;
+    line-height:1.6;color:#6f695d;max-width:560px;letter-spacing:.6px}
+  .stages b{color:#14110d;font-weight:bold}
+  .foot{position:absolute;left:56px;right:56px;bottom:18px;
+    border-top:1px solid #c9c2b2;padding-top:9px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+  .tags{font-family:Menlo,monospace;font-size:9.8px;color:#d2380d;
+    letter-spacing:.9px;line-height:1.6;max-width:600px}
+  .cta{text-align:right;font-family:Menlo,monospace;font-size:10px;
+    line-height:1.6;color:#3b352c;white-space:nowrap}
+  .cta b{font-size:12.5px;color:#14110d;letter-spacing:.3px}
+  .disc{position:absolute;left:56px;bottom:4px;font-family:Menlo,monospace;
+    font-size:8.2px;color:#8d867a;letter-spacing:.4px}
+</style></head><body>
+<div id="card">
+  <div class="top">
+    <div class="brand">AERA-1</div>
+    <div class="meta">Open AI-native 6G PHY · receive tile · model → bit-exact RTL → measured area</div>
+  </div>
+
+  <div class="grid">
+    <div class="left">
+      <h1>+1.87<span style="font-size:52px;letter-spacing:-1px"> dB</span></h1>
+      <div class="kicker">BER over LS+MMSE at 20 dB<br>
+        <span>measured · 150 channel realisations</span></div>
+      <div class="claim">
+        Learned channel estimator and windowed-attention receiver, taken all the
+        way to <b>bit-exact RTL</b> and measured silicon area — not a slide.
+      </div>
+      <table>
+        <tr><td class="k">RTL vs PyTorch co-sim</td><td class="v">1.28 M outputs · 0 mismatches</td></tr>
+        <tr><td class="k">Attention tile</td><td class="v">22 cycles / window</td></tr>
+        <tr><td class="k">sky130 HD area</td><td class="v">0.686 mm²</td></tr>
+        <tr><td class="k">Earlier LUT-sharing idea</td><td class="v">rejected: 8.9 % area, 1.8× cycles</td></tr>
+      </table>
+      <div class="roles">
+        OPEN ROLES &nbsp;<b>RTL / VERIFICATION (PRIORITY)</b> · PHYSICAL DESIGN · ML + PHY<br>
+        5–8 h/week · remote · 12 weeks · volunteer, knowledge-sharing
+      </div>
+      <div class="stack"><b>STACK</b> &nbsp;SystemVerilog · Verilator · Yosys · ABC · sky130 HD · PyTorch · NumPy · Python · Make · GitHub Actions</div>
+      <div class="stages"><b>STAGES</b> &nbsp;4-line email → 20-min call → 4-hour task → two-week mutual trial</div>
+    </div>
+
+    <div class="right">
+      <svg width="456" height="296" viewBox="0 0 456 296" xmlns="http://www.w3.org/2000/svg" font-family="Menlo, monospace"><line x1="52" y1="237.2" x2="442" y2="237.2" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="240.6" font-size="9.5" fill="#6f695d" text-anchor="end">0.015</text><line x1="52" y1="191.2" x2="442" y2="191.2" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="194.6" font-size="9.5" fill="#6f695d" text-anchor="end">0.03</text><line x1="52" y1="111.3" x2="442" y2="111.3" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="114.7" font-size="9.5" fill="#6f695d" text-anchor="end">0.10</text><line x1="52" y1="38.3" x2="442" y2="38.3" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="41.7" font-size="9.5" fill="#6f695d" text-anchor="end">0.30</text><line x1="52.0" y1="252" x2="52.0" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="52.0" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">0</text><line x1="149.5" y1="252" x2="149.5" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="149.5" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">5</text><line x1="247.0" y1="252" x2="247.0" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="247.0" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">10</text><line x1="344.5" y1="252" x2="344.5" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="344.5" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">15</text><line x1="442.0" y1="252" x2="442.0" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="442.0" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">20</text><text x="247" y="290" font-size="9.5" fill="#6f695d" text-anchor="middle" letter-spacing="1.4">SNR · dB</text><text x="12" y="24" font-size="9.5" fill="#6f695d" letter-spacing="1.2">BER</text><line x1="442.0" y1="234.2" x2="405.5" y2="234.2" stroke="#d2380d" stroke-width="0.9" stroke-dasharray="3 3" stroke-opacity="0.85"/><path d="M406.5 234.2 l6 -3.4 v6.8 z" fill="#d2380d"/><text x="399.5" y="225.2" font-size="10.5" fill="#d2380d" text-anchor="end" font-weight="bold">+1.87 dB</text><polyline points="52.0,38.1 149.5,80.5 247.0,124.1 344.5,175.2 442.0,218.2" fill="none" stroke="#6f695d" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="5 4"/><polyline points="52.0,44.3 149.5,89.0 247.0,135.3 344.5,189.8 442.0,234.2" fill="none" stroke="#d2380d" stroke-width="2.4" stroke-linejoin="round"/><circle cx="52.0" cy="44.3" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="149.5" cy="89.0" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="247.0" cy="135.3" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="344.5" cy="189.8" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="442.0" cy="234.2" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><line x1="60" y1="20" x2="82" y2="20" stroke="#6f695d" stroke-width="1.9" stroke-dasharray="5 4"/><text x="88" y="23.4" font-size="9.8" fill="#6f695d">LS+MMSE</text><line x1="60" y1="35" x2="82" y2="35" stroke="#d2380d" stroke-width="2.4"/><text x="88" y="38.4" font-size="9.8" fill="#d2380d" font-weight="bold">AERA-1 neural</text></svg>
+      <div class="cap">
+        QPSK, link-level OFDM, ±1 s.e. bands smaller than the markers. Negative
+        results kept: the LUT-sharing variant above lost on area × time and is
+        reported as a loss.
+      </div>
+      <svg width="456" height="40" viewBox="0 0 456 40" xmlns="http://www.w3.org/2000/svg" font-family="Menlo, monospace"><rect x="0.0" y="0" width="17.9" height="12" fill="#14110d" opacity="0.92"/><rect x="20.9" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="41.7" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="62.6" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="83.5" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="104.3" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="125.2" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="146.0" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><text x="82.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">SCORE</text><text x="82.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">8</text><rect x="166.9" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.92"/><rect x="187.8" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="208.6" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="229.5" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="250.4" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="271.2" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><text x="228.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">SOFTMAX</text><text x="228.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">6</text><rect x="292.1" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.92"/><rect x="313.0" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="333.8" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="354.7" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="375.5" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="396.4" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="417.3" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="438.1" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><text x="374.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">OUTPUT</text><text x="374.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">8</text></svg>
+      <div class="cap">attention tile schedule, cycle-exact · 8 score + 6 softmax + 8 output</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="tags">#6G  #RTL  #SystemVerilog  #ASIC  #OpenSource  #PhysicalDesign  #DSP  #AI  #Wireless</div>
+    <div class="cta">
+      apply by email — 4 lines<br>
+      <b>mayankjain1815@gmail.com</b><br>
+      subject: AERA-1 — &lt;role&gt;<br>
+      NVIDIA 6G Developer Program members only
+    </div>
+  </div>
+  <div class="disc">Independent project using NVIDIA Aerial / NGC and open PDKs. Not an NVIDIA role, not an employment offer.</div>
+</div>
+</body></html>

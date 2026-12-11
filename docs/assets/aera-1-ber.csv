@@ -1,0 +1,7 @@
+# chip/RESULTS.md QPSK BER table, 150 realisations
+snr_db,ls_mmse_ber,neural_ber,equiv_gain_db
+0,3.0113e-01,2.7434e-01,0.73
+5,1.5905e-01,1.3994e-01,0.97
+10,8.2455e-02,6.9576e-02,1.10
+15,3.8182e-02,3.0607e-02,1.71
+20,1.9980e-02,1.5691e-02,1.87
