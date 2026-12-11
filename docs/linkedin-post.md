@@ -58,8 +58,8 @@ What makes it worth your time is the work itself. The repo already has:
 link-level OFDM model, negative results included;
 • **bit-exact RTL** for the MAC array, FP8 multiplier and three attention tiles
 — 1.28 M outputs, 0 mismatches against the PyTorch reference;
-• a lane-parallel attention tile at **22 cycles/window** and measured **sky130
-area** from a one-command flow;
+• a lane-parallel attention tile at **22 cycles/window** and measured sky130
+area — **0.686 mm²**, 106,660 cells — from a one-command flow;
 • CI that reruns the evidence on every push.
 
 I need:
@@ -97,7 +97,7 @@ you were selected for the NVIDIA 6G Developer Program. I reply within 24 h.
 
 Independent project using NVIDIA Aerial/NGC and open PDKs — not an NVIDIA role.
 
-#6G #RTL #SystemVerilog #ASIC #OpenSource #Wireless #DSP #PhysicalDesign
+#6G #RTL #SystemVerilog #ASIC #OpenSource #Wireless #DSP #PhysicalDesign #AI
 
 ---
 
@@ -136,9 +136,11 @@ would you not trust yet?" That is the conversation I want.
 
 ## Notes before posting
 
-- Replace the GitHub URL with the real public repo URL; confirm `docs/join.md`
-  is on `main` and the repo is public.
-- Attach the card; it already states the eligibility in the footer.
+- Repo is public and `docs/join.md` is on `main` (checked). The first-comment
+  link above is live; no placeholder to replace.
+- Attach `docs/assets/aera-1-recruiting.png` (2400×1254). It already carries the
+  stack, the four stages, the email CTA and the eligibility line, so the image
+  and the text agree word for word.
 - Keep the "volunteer, no salary" line in the body, not buried. It filters the
   wrong applicants and protects you from "you never said it was unpaid"
   conversations later.

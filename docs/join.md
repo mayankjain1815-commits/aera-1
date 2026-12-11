@@ -10,7 +10,8 @@ from a PyTorch model to **bit-exact RTL**, then to measured silicon area. It is
 not a slide deck. The repo already contains:
 
 - a link-level OFDM model whose learned estimator beats LS+MMSE by **+0.73 to
-  +1.87 dB** (150 frames, ±s.e.), with negative results kept;
+  +1.87 dB** (150 independent channel realisations, ±s.e.), with negative
+  results kept;
 - **bit-exact RTL** for the INT8 MAC array, FP8 multiplier, requantiser and
   three attention tiles — **1.28 M outputs, 0 mismatches**, checked by Verilator
   co-simulation against the Python reference;
