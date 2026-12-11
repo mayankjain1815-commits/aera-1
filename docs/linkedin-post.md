@@ -10,17 +10,28 @@ go to **mayankjain1815@gmail.com**.
 
 The card is print-style HTML/SVG — paper, ink, one accent — and every figure on
 it is plotted from `aera-1-ber.csv`, which is transcribed from the measured
-table in `chip/RESULTS.md`. No image model touches the numbers. Source:
-`docs/assets/gen-cards.py` (writes both variants), render:
+table in `chip/RESULTS.md`. No image model touches the numbers.
+
+Render everything with one command (headless Chrome, 2x + 1x, no resampling):
 
 ```sh
-python3 docs/assets/gen-cards.py
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless=new --disable-gpu --hide-scrollbars \
-  --force-device-scale-factor=2 --window-size=1200,627 \
-  --screenshot=docs/assets/aera-1-recruiting.png \
-  "file://$PWD/docs/assets/aera-1-card-poster.html"
+./scripts/render-cards.sh
 ```
+
+That writes `aera-1-recruiting.png` (2400×1254, the upload asset) and
+`aera-1-recruiting-1200x627.png` from the poster template, plus the same pair
+for the datasheet. Source of truth is `docs/assets/gen-cards.py`.
+
+Two rules keep the text sharp, and breaking either one is what made the first
+card look chipped when zoomed:
+
+* **integer device scale only** — 1x and 2x, never a fractional factor and
+  never a CSS `zoom`; Chrome rasterises glyphs at the zoomed size and letter
+  fragments drop out;
+* **no texture or noise overlay behind type** — the dotted-paper background
+  speckled the letters once scaled. Plain paper reads cleaner.
+
+Judge sharpness on the PNG at 100 %, not on the HTML in a browser pane.
 
 **Eligibility: only people selected for the NVIDIA 6G Developer Program.** State
 it in the post body, not only in the comments.

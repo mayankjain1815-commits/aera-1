@@ -2,59 +2,46 @@
 <html lang="en"><head><meta charset="utf-8"><title>AERA-1 poster</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:#efece3}
+  html,body{background:#f4f1e9}
   #card{position:relative;width:1200px;height:627px;overflow:hidden;
-    background:#efece3;color:#14110d;
+    background:#f4f1e9;color:#17140f;
     font-family:"Helvetica Neue","Segoe UI",Arial,sans-serif;
     padding:44px 56px 0}
-  #card::before{content:"";position:absolute;inset:0;pointer-events:none;
-    background-image:radial-gradient(#c9c2b2 0.9px, transparent 0.9px);
-    background-size:11px 11px;opacity:.5}
-  .top{position:relative;display:flex;justify-content:space-between;
-    align-items:baseline;border-bottom:2px solid #14110d;padding-bottom:9px}
-  .brand{font-size:21px;font-weight:800;letter-spacing:4.5px}
-  .meta{font-family:Menlo,monospace;font-size:10px;letter-spacing:1.6px;
-    color:#6f695d;text-transform:uppercase}
-  .grid{position:relative;display:grid;grid-template-columns:600px 1fr;
-    gap:0;margin-top:26px}
-  .left{padding-right:34px;border-right:1px solid #c9c2b2}
-  h1{font-size:104px;line-height:.86;letter-spacing:-4.5px;font-weight:800;
-    color:#d2380d}
-  .h1b{font-size:104px;line-height:.86;letter-spacing:-4.5px;font-weight:800;
-    color:#d2380d}
-  .kicker{margin-top:14px;font-size:22px;line-height:1.22;font-weight:600;
-    color:#14110d;max-width:520px;letter-spacing:-.3px}
-  .kicker span{color:#6f695d;font-weight:400}
-  .claim{margin-top:10px;font-size:13.5px;line-height:1.4;max-width:520px;
-    color:#3b352c}
-  .claim b{color:#14110d}
-  table{margin-top:22px;width:100%;border-collapse:collapse;
-    font-family:Menlo,monospace;font-size:10.5px}
-  td{padding:6px 0;border-bottom:1px solid #c9c2b2;vertical-align:baseline}
-  td.k{color:#6f695d;letter-spacing:.6px;width:46%}
-  td.v{text-align:right;font-weight:bold;font-size:11.5px}
-  .right{padding-left:30px}
-  .cap{font-family:Menlo,monospace;font-size:9.6px;color:#6f695d;
-    letter-spacing:.7px;line-height:1.45;margin-top:6px}
-  .roles{margin-top:14px;font-family:Menlo,monospace;font-size:10px;
-    letter-spacing:1.3px;color:#14110d}
-  .roles b{color:#d2380d}
-  .stack{margin-top:10px;font-family:Menlo,monospace;font-size:9px;
-    line-height:1.6;color:#3b352c;max-width:560px}
-  .stack b{color:#d2380d;letter-spacing:1.4px}
-  .stages{margin-top:7px;font-family:Menlo,monospace;font-size:8.4px;
-    line-height:1.6;color:#6f695d;max-width:560px;letter-spacing:.6px}
-  .stages b{color:#14110d;font-weight:bold}
-  .foot{position:absolute;left:56px;right:56px;bottom:18px;
-    border-top:1px solid #c9c2b2;padding-top:9px;
-    display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
-  .tags{font-family:Menlo,monospace;font-size:9.8px;color:#d2380d;
-    letter-spacing:.9px;line-height:1.6;max-width:600px}
-  .cta{text-align:right;font-family:Menlo,monospace;font-size:10px;
-    line-height:1.6;color:#3b352c;white-space:nowrap}
-  .cta b{font-size:12.5px;color:#14110d;letter-spacing:.3px}
-  .disc{position:absolute;left:56px;bottom:4px;font-family:Menlo,monospace;
-    font-size:8.2px;color:#8d867a;letter-spacing:.4px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;
+    border-bottom:2px solid #17140f;padding-bottom:11px}
+  .brand{font-size:26px;font-weight:700;letter-spacing:6px}
+  .meta{font-family:Menlo,monospace;font-size:12.5px;letter-spacing:1.1px;
+    color:#5c574d;text-transform:uppercase}
+  .stage{display:grid;grid-template-columns:556px 1fr;margin-top:26px}
+  .left{padding-right:36px}
+  h1{font-size:100px;line-height:.92;letter-spacing:-3px;font-weight:700;
+    color:#b9300c;font-variant-numeric:tabular-nums}
+  h1 span{font-size:40px;letter-spacing:0;margin-left:10px;font-weight:600}
+  .kicker{margin-top:16px;font-size:21px;line-height:1.3;font-weight:600;
+    letter-spacing:-.2px;max-width:500px}
+  .kicker em{font-style:normal;color:#5c574d;font-weight:400}
+  .stats{margin-top:24px;display:flex;gap:30px}
+  .stat .v{font-size:29px;font-weight:700;letter-spacing:-.7px;
+    font-variant-numeric:tabular-nums}
+  .stat .l{font-family:Menlo,monospace;font-size:12.5px;line-height:1.4;
+    color:#5c574d;margin-top:6px;max-width:152px}
+  .right{padding-left:38px;border-left:1px solid #cfc8b8}
+  .cap{margin-top:14px;font-size:13px;line-height:1.5;color:#454036;
+    max-width:486px}
+  .cap b{color:#b9300c}
+  .band{position:absolute;left:56px;right:56px;bottom:46px;
+    border-top:2px solid #17140f;padding-top:12px;
+    display:grid;grid-template-columns:1fr 336px;column-gap:32px}
+  .lines{font-family:Menlo,monospace;font-size:12.5px;line-height:1.95;
+    color:#3d382f;letter-spacing:.1px}
+  .lines b{color:#b9300c;letter-spacing:1.4px}
+  .lines .tags{color:#b9300c;letter-spacing:.5px}
+  .cta{text-align:right;font-family:Menlo,monospace;font-size:12.5px;
+    line-height:1.9;color:#3d382f;white-space:nowrap}
+  .cta b{font-size:15px;color:#17140f;letter-spacing:.2px}
+  .disc{position:absolute;left:56px;right:56px;bottom:16px;
+    font-family:Menlo,monospace;font-size:11.5px;color:#847d6f;
+    letter-spacing:.1px}
 </style></head><body>
 <div id="card">
   <div class="top">
@@ -62,43 +49,35 @@
     <div class="meta">Open AI-native 6G PHY · receive tile · model → bit-exact RTL → measured area</div>
   </div>
 
-  <div class="grid">
+  <div class="stage">
     <div class="left">
-      <h1>+1.87<span style="font-size:52px;letter-spacing:-1px"> dB</span></h1>
-      <div class="kicker">BER over LS+MMSE at 20 dB<br>
-        <span>measured · 150 channel realisations</span></div>
-      <div class="claim">
-        Learned channel estimator and windowed-attention receiver, taken all the
-        way to <b>bit-exact RTL</b> and measured silicon area — not a slide.
+      <h1>+1.87<span>dB</span></h1>
+      <div class="kicker">BER gain over LS+MMSE at 20 dB<br>
+        <em>measured · 150 independent channel realisations</em></div>
+      <div class="stats">
+        <div class="stat"><div class="v">1.28 M</div>
+          <div class="l">RTL outputs, 0 mismatches</div></div>
+        <div class="stat"><div class="v">22</div>
+          <div class="l">cycles per attention window</div></div>
+        <div class="stat"><div class="v">0.686 mm²</div>
+          <div class="l">sky130 HD, measured flow</div></div>
       </div>
-      <table>
-        <tr><td class="k">RTL vs PyTorch co-sim</td><td class="v">1.28 M outputs · 0 mismatches</td></tr>
-        <tr><td class="k">Attention tile</td><td class="v">22 cycles / window</td></tr>
-        <tr><td class="k">sky130 HD area</td><td class="v">0.686 mm²</td></tr>
-        <tr><td class="k">Earlier LUT-sharing idea</td><td class="v">rejected: 8.9 % area, 1.8× cycles</td></tr>
-      </table>
-      <div class="roles">
-        OPEN ROLES &nbsp;<b>RTL / VERIFICATION (PRIORITY)</b> · PHYSICAL DESIGN · ML + PHY<br>
-        5–8 h/week · remote · 12 weeks · volunteer, knowledge-sharing
-      </div>
-      <div class="stack"><b>STACK</b> &nbsp;SystemVerilog · Verilator · Yosys · ABC · sky130 HD · PyTorch · NumPy · Python · Make · GitHub Actions</div>
-      <div class="stages"><b>STAGES</b> &nbsp;4-line email → 20-min call → 4-hour task → two-week mutual trial</div>
     </div>
 
     <div class="right">
-      <svg width="456" height="296" viewBox="0 0 456 296" xmlns="http://www.w3.org/2000/svg" font-family="Menlo, monospace"><line x1="52" y1="237.2" x2="442" y2="237.2" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="240.6" font-size="9.5" fill="#6f695d" text-anchor="end">0.015</text><line x1="52" y1="191.2" x2="442" y2="191.2" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="194.6" font-size="9.5" fill="#6f695d" text-anchor="end">0.03</text><line x1="52" y1="111.3" x2="442" y2="111.3" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="114.7" font-size="9.5" fill="#6f695d" text-anchor="end">0.10</text><line x1="52" y1="38.3" x2="442" y2="38.3" stroke="#c9c2b2" stroke-width="0.7"/><text x="43" y="41.7" font-size="9.5" fill="#6f695d" text-anchor="end">0.30</text><line x1="52.0" y1="252" x2="52.0" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="52.0" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">0</text><line x1="149.5" y1="252" x2="149.5" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="149.5" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">5</text><line x1="247.0" y1="252" x2="247.0" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="247.0" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">10</text><line x1="344.5" y1="252" x2="344.5" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="344.5" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">15</text><line x1="442.0" y1="252" x2="442.0" y2="257" stroke="#6f695d" stroke-width="0.8"/><text x="442.0" y="270" font-size="9.5" fill="#6f695d" text-anchor="middle">20</text><text x="247" y="290" font-size="9.5" fill="#6f695d" text-anchor="middle" letter-spacing="1.4">SNR · dB</text><text x="12" y="24" font-size="9.5" fill="#6f695d" letter-spacing="1.2">BER</text><line x1="442.0" y1="234.2" x2="405.5" y2="234.2" stroke="#d2380d" stroke-width="0.9" stroke-dasharray="3 3" stroke-opacity="0.85"/><path d="M406.5 234.2 l6 -3.4 v6.8 z" fill="#d2380d"/><text x="399.5" y="225.2" font-size="10.5" fill="#d2380d" text-anchor="end" font-weight="bold">+1.87 dB</text><polyline points="52.0,38.1 149.5,80.5 247.0,124.1 344.5,175.2 442.0,218.2" fill="none" stroke="#6f695d" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="5 4"/><polyline points="52.0,44.3 149.5,89.0 247.0,135.3 344.5,189.8 442.0,234.2" fill="none" stroke="#d2380d" stroke-width="2.4" stroke-linejoin="round"/><circle cx="52.0" cy="44.3" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="149.5" cy="89.0" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="247.0" cy="135.3" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="344.5" cy="189.8" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><circle cx="442.0" cy="234.2" r="3.1" fill="#efece3" stroke="#d2380d" stroke-width="1.6"/><line x1="60" y1="20" x2="82" y2="20" stroke="#6f695d" stroke-width="1.9" stroke-dasharray="5 4"/><text x="88" y="23.4" font-size="9.8" fill="#6f695d">LS+MMSE</text><line x1="60" y1="35" x2="82" y2="35" stroke="#d2380d" stroke-width="2.4"/><text x="88" y="38.4" font-size="9.8" fill="#d2380d" font-weight="bold">AERA-1 neural</text></svg>
-      <div class="cap">
-        QPSK, link-level OFDM, ±1 s.e. bands smaller than the markers. Negative
-        results kept: the LUT-sharing variant above lost on area × time and is
-        reported as a loss.
-      </div>
-      <svg width="456" height="40" viewBox="0 0 456 40" xmlns="http://www.w3.org/2000/svg" font-family="Menlo, monospace"><rect x="0.0" y="0" width="17.9" height="12" fill="#14110d" opacity="0.92"/><rect x="20.9" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="41.7" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="62.6" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="83.5" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="104.3" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="125.2" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><rect x="146.0" y="0" width="17.9" height="12" fill="#14110d" opacity="0.72"/><text x="82.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">SCORE</text><text x="82.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">8</text><rect x="166.9" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.92"/><rect x="187.8" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="208.6" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="229.5" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="250.4" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><rect x="271.2" y="0" width="17.9" height="12" fill="#d2380d" opacity="0.72"/><text x="228.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">SOFTMAX</text><text x="228.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">6</text><rect x="292.1" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.92"/><rect x="313.0" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="333.8" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="354.7" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="375.5" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="396.4" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="417.3" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><rect x="438.1" y="0" width="17.9" height="12" fill="#6f695d" opacity="0.72"/><text x="374.0" y="25" font-size="8.2" fill="#6f695d" text-anchor="middle" letter-spacing="1.1">OUTPUT</text><text x="374.0" y="37" font-size="8.6" fill="#14110d" text-anchor="middle">8</text></svg>
-      <div class="cap">attention tile schedule, cycle-exact · 8 score + 6 softmax + 8 output</div>
+      <svg width="486" height="271" viewBox="0 0 486 271" xmlns="http://www.w3.org/2000/svg" font-family="Menlo, ui-monospace, monospace"><line x1="64" y1="203.0" x2="468" y2="203.0" stroke="#cfc8b8" stroke-width="1"/><text x="52" y="208.0" font-size="13" fill="#5c574d" text-anchor="end">0.015</text><line x1="64" y1="165.8" x2="468" y2="165.8" stroke="#cfc8b8" stroke-width="1"/><text x="52" y="170.8" font-size="13" fill="#5c574d" text-anchor="end">0.03</text><line x1="64" y1="101.1" x2="468" y2="101.1" stroke="#cfc8b8" stroke-width="1"/><text x="52" y="106.1" font-size="13" fill="#5c574d" text-anchor="end">0.10</text><line x1="64" y1="42.1" x2="468" y2="42.1" stroke="#cfc8b8" stroke-width="1"/><text x="52" y="47.1" font-size="13" fill="#5c574d" text-anchor="end">0.30</text><line x1="64.0" y1="215" x2="64.0" y2="222" stroke="#5c574d" stroke-width="1.2"/><text x="64.0" y="241" font-size="13" fill="#5c574d" text-anchor="middle">0</text><line x1="165.0" y1="215" x2="165.0" y2="222" stroke="#5c574d" stroke-width="1.2"/><text x="165.0" y="241" font-size="13" fill="#5c574d" text-anchor="middle">5</text><line x1="266.0" y1="215" x2="266.0" y2="222" stroke="#5c574d" stroke-width="1.2"/><text x="266.0" y="241" font-size="13" fill="#5c574d" text-anchor="middle">10</text><line x1="367.0" y1="215" x2="367.0" y2="222" stroke="#5c574d" stroke-width="1.2"/><text x="367.0" y="241" font-size="13" fill="#5c574d" text-anchor="middle">15</text><line x1="468.0" y1="215" x2="468.0" y2="222" stroke="#5c574d" stroke-width="1.2"/><text x="468.0" y="241" font-size="13" fill="#5c574d" text-anchor="middle">20</text><text x="266" y="259" font-size="13" fill="#5c574d" text-anchor="middle" letter-spacing="1.8">SNR / dB</text><text x="12" y="22" font-size="13" fill="#5c574d" letter-spacing="1.4">BER</text><line x1="468.0" y1="200.6" x2="430.2" y2="200.6" stroke="#b9300c" stroke-width="1.4" stroke-dasharray="4 4"/><path d="M431.2 200.6 l8 -5 v10 z" fill="#b9300c"/><text x="421.2" y="188.6" font-size="15" fill="#b9300c" text-anchor="end" font-weight="bold">+1.87 dB</text><polyline points="64.0,41.9 165.0,76.2 266.0,111.5 367.0,152.8 468.0,187.6" fill="none" stroke="#5c574d" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="6 5"/><polyline points="64.0,46.9 165.0,83.0 266.0,120.6 367.0,164.7 468.0,200.6" fill="none" stroke="#b9300c" stroke-width="3" stroke-linejoin="round"/><circle cx="64.0" cy="46.9" r="4.4" fill="#f4f1e9" stroke="#b9300c" stroke-width="2"/><circle cx="165.0" cy="83.0" r="4.4" fill="#f4f1e9" stroke="#b9300c" stroke-width="2"/><circle cx="266.0" cy="120.6" r="4.4" fill="#f4f1e9" stroke="#b9300c" stroke-width="2"/><circle cx="367.0" cy="164.7" r="4.4" fill="#f4f1e9" stroke="#b9300c" stroke-width="2"/><circle cx="468.0" cy="200.6" r="4.4" fill="#f4f1e9" stroke="#b9300c" stroke-width="2"/><line x1="78" y1="32" x2="106" y2="32" stroke="#5c574d" stroke-width="2.2" stroke-dasharray="6 5"/><text x="114" y="37" font-size="13" fill="#5c574d">LS+MMSE</text><line x1="78" y1="54" x2="106" y2="54" stroke="#b9300c" stroke-width="3"/><text x="114" y="59" font-size="13" fill="#b9300c" font-weight="bold">AERA-1</text></svg>
+      <div class="cap">QPSK, link-level OFDM. Attention schedule is
+      cycle-exact: <b>8 score + 6 softmax + 8 output</b>. Error bars are
+      smaller than the markers.</div>
     </div>
   </div>
 
-  <div class="foot">
-    <div class="tags">#6G  #RTL  #SystemVerilog  #ASIC  #OpenSource  #PhysicalDesign  #DSP  #AI  #Wireless</div>
+  <div class="band">
+    <div class="lines">
+      <b>STACK</b> &nbsp;SystemVerilog · Verilator · Yosys · ABC · sky130 HD · PyTorch · NumPy · Make · GitHub Actions<br>
+      <b>STAGES</b> &nbsp;4-line email → 20-min call → 4-hour task → two-week trial<br>
+      <span class="tags">#6G  #RTL  #SystemVerilog  #ASIC  #OpenSource  #PhysicalDesign  #DSP  #AI  #Wireless</span>
+    </div>
     <div class="cta">
       apply by email — 4 lines<br>
       <b>mayankjain1815@gmail.com</b><br>
