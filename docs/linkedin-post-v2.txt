@@ -1,0 +1,28 @@
+Classical channel estimators hit a ceiling at high SNR. Ours doesn't.
+
+AERA-1 is a learned 6G PHY receive tile that beats LS+MMSE by +1.87 dB at 20 dB — measured over 150 independent channel realizations — and we took it all the way to bit-exact RTL: 1.28 million outputs, zero mismatches, lane-parallel attention tile at 22 cycles per window, measured sky130 area 0.686 mm².
+
+Every number is reproducible from one command: ./scripts/reproduce.sh. Negative results included (LUT time-sharing loses on area×time; 256-QAM degrades at high SNR).
+
+I'm looking for 2–3 people to build this with me.
+
+The catch, up front: this is volunteer, knowledge-sharing only. No salary, no stipend, no equity. It is also open only to people selected for the NVIDIA 6G Developer Program. That's the one hard filter.
+
+Roles (priority order):
+1. RTL / verification — SystemVerilog, Verilator, proving hardware matches Python bit-for-bit
+2. Physical design / infra — OpenLane/OpenSTA in Docker, measured Fmax/power
+3. ML / PHY research (part-time) — PyTorch + DSP, Doppler and coded-BER sweeps
+
+5–8 h/week, remote, async, 12 weeks.
+
+What you get: named co-authorship, a public artefact for interviews, a reference letter, and line-by-line review. You teach what you know; I teach what I built.
+
+Selection: 4-line email → 20-min call → 4-hour task reviewed as a PR → two-week mutual trial. No task, no offer.
+
+To apply: email mayankjain1815@gmail.com, subject "AERA-1 — <role>", four lines — role, one thing you built plus proof, hours/week, start date — plus a line confirming NVIDIA 6G Developer Program selection. I reply within 24 h.
+
+Independent project using open PDKs and NVIDIA Aerial/NGC cloud resources — not an NVIDIA role, not an employment offer.
+
+Question I want in the comments: which number would you not trust yet?
+
+#6G #RTL #SystemVerilog #ASIC #OpenSource #Wireless #DSP #PhysicalDesign #AI #6GDeveloperProgram
